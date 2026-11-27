@@ -1,0 +1,1 @@
+Lokkhi birthday website, build from git commit 89fdfd2 (Task 5: overlapping place pins stay visible). Built 2026-11-24. Previous: 6901860 (Task 4).
