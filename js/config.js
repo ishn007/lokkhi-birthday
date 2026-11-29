@@ -148,7 +148,6 @@ window.SITE = {
         photos: [
           "assets/memories/story-2.2.jpeg",
           "assets/memories/story-2.1.jpeg",
-          "assets/memories/story-2.3.jpg",
         ],
         text: "9th March 2026 - our second date at Barcode, 2 no gate. I finally gathered the courage to hold your warm hands and place mine in your soft ones for the very first time, even though you put in quite a bit of effort to help me overcome my shyness. And then, we had another coffee date together. 💗",
       },

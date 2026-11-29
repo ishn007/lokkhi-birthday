@@ -316,7 +316,7 @@
     },
     mount: function (root) {
       var tt = $("#tt", root), player = $("#player", root), st = $("#plState", root);
-      function set(on) { tt.classList.toggle("playing", on); st.textContent = on ? "Playing" : "Paused"; U.music.duck(on); }
+      function set(on) { tt.classList.toggle("playing", on);  if (st) st.textContent = on ? "Playing" : "Paused"; U.music.duck(on); }
       function toggle() {
         if (!CFG.song.youtubeId) { U.toast("The song link is coming soon 💝"); tt.classList.add("playing"); setTimeout(function () { tt.classList.remove("playing"); }, 2200); return; }
         if (yt.player && yt.player.getPlayerState) { yt.player.getPlayerState() === 1 ? yt.player.pauseVideo() : yt.player.playVideo(); return; }
