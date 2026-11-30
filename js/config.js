@@ -12,7 +12,7 @@ window.SITE = {
      The "Open my gift" button stays locked until this moment (Bangladesh time, UTC+6).
      To preview the whole site before the date, set lockUntilUnlock to false
      (or open the site with  #preview  at the end of the address). */
-  unlockAt: "2026-11-28T00:00:00+06:00",
+  unlockAt: "2027-01-10T00:00:00+06:00",
   lockUntilUnlock: true,
   heroDateLabel: "JANUARY 10",
 
