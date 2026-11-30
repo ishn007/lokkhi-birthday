@@ -82,14 +82,17 @@
       introAudio.volume = 0.5;
       introAudio.preload = "auto";
 
-      root.addEventListener("pointerdown", function (e) {
-        if (e.target.closest("#openGift")) return;
-
+      var startIntroMusic = function () {
         if (introAudio.paused) {
           introAudio.play().catch(function (err) {
-            console.warn("Intro audio failed:", err);
+            console.warn("Intro music failed:", err);
           });
         }
+      };
+
+      root.addEventListener("pointerdown", startIntroMusic, {
+        once: true,
+        capture: true,
       });
 
       root._stopIntroAudio = function () {
@@ -97,9 +100,11 @@
         introAudio.currentTime = 0;
       };
     },
+
     enter: function () {
       U.rain(true);
     },
+
     leave: function (root) {
       U.rain(false);
       if (root._stopIntroAudio) root._stopIntroAudio();
