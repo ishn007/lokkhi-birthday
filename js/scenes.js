@@ -25,21 +25,85 @@
   /* ===================== INTRO ===================== */
   var digits = String(CFG.age).split("");
   var intro = {
-    id: "intro", label: "", icon: "", bg: "intro",
+    id: "intro",
+    label: "",
+    icon: "",
+    bg: "intro",
     build: function () {
       var P = CFG.photos.hero;
-      return '<div class="sc-in center">' +
-        '<span class="date-pill reveal">' + IC.cal + CFG.heroDateLabel + "</span>" +
-        '<h1 class="title reveal" style="--d:60">Happy birthday, <b class="nm">' + esc(CFG.herName) + "<i>!</i></b></h1>" +
-        '<p class="sub reveal" style="--d:120">' + CFG.hero.script + "</p><p class=\"line reveal\" style=\"--d:160\">" + esc(CFG.hero.line) + "</p>" +
-        '<div class="hero-stage reveal" style="--d:220"><div class="digit d1">' + digits[0] + '</div><div class="digit d2">' + (digits[1] || "") + "</div>" +
-        '<div class="hero-cake">' + art("cake", 'data-flames="1"') + "</div>" +
-        [0, 1, 2, 3].map(function (i) { return '<div class="polaroid p' + (i + 1) + '">' + img(P[i], i + 1, "", "") + "</div>"; }).join("") + "</div>" +
+      return (
+        '<div class="sc-in center">' +
+        '<span class="date-pill reveal">' +
+        IC.cal +
+        CFG.heroDateLabel +
+        "</span>" +
+        '<h1 class="title reveal" style="--d:60">Happy birthday, <b class="nm">' +
+        esc(CFG.herName) +
+        "<i>!</i></b></h1>" +
+        '<p class="sub reveal" style="--d:120">' +
+        CFG.hero.script +
+        '</p><p class="line reveal" style="--d:160">' +
+        esc(CFG.hero.line) +
+        "</p>" +
+        '<div class="hero-stage reveal" style="--d:220"><div class="digit d1">' +
+        digits[0] +
+        '</div><div class="digit d2">' +
+        (digits[1] || "") +
+        "</div>" +
+        '<div class="hero-cake">' +
+        art("cake", 'data-flames="1"') +
+        "</div>" +
+        [0, 1, 2, 3]
+          .map(function (i) {
+            return (
+              '<div class="polaroid p' +
+              (i + 1) +
+              '">' +
+              img(P[i], i + 1, "", "") +
+              "</div>"
+            );
+          })
+          .join("") +
+        "</div>" +
         '<div class="count-wrap reveal" style="--d:300"><div class="cw"><span class="eyebrow">Counting down</span><div class="count" id="count"><div><b>00</b><span>Days</span></div><div><b>00</b><span>Hours</span></div><div><b>00</b><span>Min</span></div><div><b>00</b><span>Sec</span></div></div></div>' +
-        '<button class="cta" id="openGift">' + IC.gift + "Open my gift</button></div></div>";
+        '<button class="cta" id="openGift">' +
+        IC.gift +
+        "Open my gift</button></div></div>"
+      );
     },
-    mount: function (root) { tickCount(); root._t = setInterval(tickCount, 1000); },
-    enter: function () { U.rain(true); }, leave: function () { U.rain(false); },
+    // mount: function (root) { tickCount(); root._t = setInterval(tickCount, 1000); },
+    // enter: function () { U.rain(true); }, leave: function () { U.rain(false); },
+    mount: function (root) {
+      tickCount();
+      root._t = setInterval(tickCount, 1000);
+
+      var introAudio = new Audio("assets/audio/twisterium-happy-birthday.mp3");
+      introAudio.loop = true;
+      introAudio.volume = 0.5;
+      introAudio.preload = "auto";
+
+      root.addEventListener("pointerdown", function (e) {
+        if (e.target.closest("#openGift")) return;
+
+        if (introAudio.paused) {
+          introAudio.play().catch(function (err) {
+            console.warn("Intro audio failed:", err);
+          });
+        }
+      });
+
+      root._stopIntroAudio = function () {
+        introAudio.pause();
+        introAudio.currentTime = 0;
+      };
+    },
+    enter: function () {
+      U.rain(true);
+    },
+    leave: function (root) {
+      U.rain(false);
+      if (root._stopIntroAudio) root._stopIntroAudio();
+    },
   };
   function tickCount() {
     var r = U.remaining(), el = $("#count"); if (!el) return;

@@ -313,11 +313,12 @@ window.SITE = {
   /* ---------- Scene 8: Our song ----------
      youtubeId is the part after  watch?v=  in a YouTube link. Leave "" until you have it.
      Example: https://www.youtube.com/watch?v=AbCdEfGhIjK  ->  "AbCdEfGhIjK" */
+  // https://youtu.be/YQ-qToZUybM?si=qYUudIQJFGNcC4SK
   song: {
-    title: "Wanna Be Yours",
-    artist: "Arctic Monkeys",
+    title: "Die For You",
+    artist: "The Weeknd, Ariana Grande",
     script: "I wish to dedicate to you, my love.",
-    youtubeId: "fukGbiPuBjU",
+    youtubeId: "YQ-qToZUybM",
   },
 
   /* Short celebration sound played when confetti bursts (synthesized, no file). enabled:false turns it off; volume 0-1. */
