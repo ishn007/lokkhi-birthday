@@ -4,6 +4,10 @@
   var stage = $("#stage"), dock = $("#dock"), cur = -1, TOTAL = S.length - 1;
 
   U.initConfetti(); U.music.init();
+  // Section transition sound
+  var transitionAudio = new Audio(CFG.transitionSfx.src);
+  transitionAudio.preload = "auto";
+  transitionAudio.volume = CFG.transitionSfx.volume;
   $("#brand").appendChild(ART.art("logo"));
   S.forEach(function (s) {
     var sec = document.createElement("section"); sec.className = "scene " + s.id; sec.dataset.id = s.id;
@@ -28,12 +32,32 @@
     $("#dPrev").disabled = cur < 0; $("#dNext").disabled = cur >= TOTAL - 1;
   }
   function go(n) {
-    n = Math.max(-1, Math.min(TOTAL - 1, n)); if (n === cur) return;
-    var a = S[cur + 1], b = S[n + 1]; cur = n;
-    a.root.classList.remove("active"); if (a.leave) a.leave(a.root);
-    b.root.classList.add("active"); if (b.enter) b.enter(b.root);
-    document.body.classList.toggle("started", n >= 0); updateDock();
-    var sc = $(".sc-in", b.root); if (sc) sc.scrollTop = 0;
+    n = Math.max(-1, Math.min(TOTAL - 1, n));
+    if (n === cur) return;
+    // Play celebration sound only when moving from Song (8) to Candles (9)
+    if (a && b && a.id === "song" && b.id === "candles") {
+      var c = CFG.transitionSfx || {};
+
+      if (c.enabled) {
+        transitionAudio.volume = c.volume ?? 0.7;
+        transitionAudio.currentTime = 0;
+
+        transitionAudio.play().catch(function (err) {
+          console.warn("Transition audio failed:", err);
+        });
+      }
+    }
+    var a = S[cur + 1],
+      b = S[n + 1];
+    cur = n;
+    a.root.classList.remove("active");
+    if (a.leave) a.leave(a.root);
+    b.root.classList.add("active");
+    if (b.enter) b.enter(b.root);
+    document.body.classList.toggle("started", n >= 0);
+    updateDock();
+    var sc = $(".sc-in", b.root);
+    if (sc) sc.scrollTop = 0;
   }
   function restart() { S.forEach(function (s) { if (s.root._reset) s.root._reset(); }); go(0); }
   window.App = { go: go, next: function () { go(cur + 1); }, prev: function () { go(cur - 1); }, restart: restart, get index() { return cur; } };

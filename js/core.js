@@ -38,27 +38,64 @@
     /* Celebration sound: a short synthesized "pop + sparkle" (Web Audio, no file, no library). One sound per burst() call,
      never per particle; bursts less than 400 ms apart share one sound. Created lazily on first use so browser autoplay
      rules are respected (bursts follow a tap/click); silent if audio is unavailable or the music button is muted. */
+  // var sfx = {
+  //   ctx: null, last: 0,
+  //   play: function (power) {
+  //     try {
+  //       var c = CFG.sfx || {}; if (c.enabled === false || (music && music.on === false)) return;
+  //       var now = Date.now(); if (now - sfx.last < 400) return; sfx.last = now;
+  //       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  //       if (!sfx.ctx) sfx.ctx = new AC();
+  //       var ctx = sfx.ctx; if (ctx.state === "suspended") ctx.resume();
+  //       var t = ctx.currentTime + .01, vol = (c.volume == null ? .2 : c.volume) * Math.min(1, .55 + .45 * (power || 1));
+  //       var out = ctx.createGain(); out.gain.value = vol; out.connect(ctx.destination);
+  //       function tone(type, f0, f1, at, dur, peak) {
+  //         var o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + at);
+  //         if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+  //         g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(peak, t + at + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+  //         o.connect(g); g.connect(out); o.start(t + at); o.stop(t + at + dur + .02);
+  //       }
+  //       tone("sine", 700, 220, 0, .09, .9);                       /* pop */
+  //       [1319, 1760, 2349, 3136].forEach(function (f, i) { tone("triangle", f, 0, .07 + i * .075, .28, .45 - i * .06); });  /* sparkle */
+  //     } catch (e) { /* audio is optional */ }
+  //   }
+  // };
+  
   var sfx = {
-    ctx: null, last: 0,
-    play: function (power) {
+    audio: null, last: 0,
+
+    init: function () {
+      var c = CFG.sfx || {};
+      if (!c.enabled || !c.src) return;
+
+      sfx.audio = new Audio(c.src);
+      sfx.audio.preload = "auto";
+      sfx.audio.volume = Math.max(0, Math.min(1, c.volume ?? 0.2));
+    },
+
+    play: function () {
+      var c = CFG.sfx || {};
+
+      if (!c.enabled || !sfx.audio) return;
+
+      var now = Date.now();
+      if (now - sfx.last < 400) return;
+      sfx.last = now;
+
       try {
-        var c = CFG.sfx || {}; if (c.enabled === false || (music && music.on === false)) return;
-        var now = Date.now(); if (now - sfx.last < 400) return; sfx.last = now;
-        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-        if (!sfx.ctx) sfx.ctx = new AC();
-        var ctx = sfx.ctx; if (ctx.state === "suspended") ctx.resume();
-        var t = ctx.currentTime + .01, vol = (c.volume == null ? .2 : c.volume) * Math.min(1, .55 + .45 * (power || 1));
-        var out = ctx.createGain(); out.gain.value = vol; out.connect(ctx.destination);
-        function tone(type, f0, f1, at, dur, peak) {
-          var o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + at);
-          if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
-          g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(peak, t + at + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
-          o.connect(g); g.connect(out); o.start(t + at); o.stop(t + at + dur + .02);
-        }
-        tone("sine", 700, 220, 0, .09, .9);                       /* pop */
-        [1319, 1760, 2349, 3136].forEach(function (f, i) { tone("triangle", f, 0, .07 + i * .075, .28, .45 - i * .06); });  /* sparkle */
-      } catch (e) { /* audio is optional */ }
-    }
+        sfx.audio.pause();
+        sfx.audio.currentTime = 0;
+        sfx.audio.volume = Math.max(0, Math.min(1, c.volume ?? 0.2));
+
+        var promise = sfx.audio.play();
+        if (promise)
+          promise.catch(function (e) {
+            console.warn("SFX playback failed:", e);
+          });
+      } catch (e) {
+        console.warn("SFX error:", e);
+      }
+    },
   };
   function burst(x, y, n, power) {
     // n = n || 70; power = power || 1;
@@ -83,7 +120,7 @@
     }
     if (parts.length || rainOn) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, W, H); }
   }
-  function initConfetti() { cv = $("#confetti"); cx = cv.getContext("2d"); size(); addEventListener("resize", size); }
+  function initConfetti() { cv = $("#confetti"); cx = cv.getContext("2d"); size(); addEventListener("resize", size); sfx.init();}
 
   /* Background music (optional file). The button only appears when the file exists. */
   var music = {

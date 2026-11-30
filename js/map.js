@@ -69,7 +69,7 @@
       var a = project(maxLa, minLn, z), b = project(minLa, maxLn, z);
       if (b.x - a.x <= w - padX * 2 && b.y - a.y <= h - padTop - padBot) break;
     }
-    self.z = Math.min(z, 16);
+    self.z = Math.min(z+2, 16);
     var A = project(maxLa, minLn, self.z), B = project(minLa, maxLn, self.z);
     self.cx = (A.x + B.x) / 2; self.cy = (A.y + B.y) / 2 - (padTop - padBot) / 2; self.render();
   };

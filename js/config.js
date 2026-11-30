@@ -321,7 +321,17 @@ window.SITE = {
   },
 
   /* Short celebration sound played when confetti bursts (synthesized, no file). enabled:false turns it off; volume 0-1. */
-  sfx: { enabled: true, volume: 0.2 },
+  sfx: {
+    enabled: true,
+    volume: 0.15,
+    src: "assets/audio/chime-sparkles.mp3",
+  },
+
+  transitionSfx: {
+    enabled: true,
+    volume: 0.95,
+    src: "assets/audio/crowd_celebration.mp3",
+  },
 
   /* ---------- Background music ----------
      Put your file at assets/audio/music.mp3 (or change the name here).

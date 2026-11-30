@@ -267,7 +267,13 @@
       $("#plUp", root).addEventListener("click", function () { setOpen(!card.classList.contains("open")); });
       $("#plHint", root).addEventListener("click", function () { setOpen(true); });
       $("#zIn", root).addEventListener("click", function () { map.zoomBy(1); }); $("#zOut", root).addEventListener("click", function () { map.zoomBy(-1); });
-      $("#mapPrev", root).addEventListener("click", function () { map.select(map.sel - 1, true); }); $("#mapNext", root).addEventListener("click", function () { map.select(map.sel + 1, true); });
+      // $("#mapPrev", root).addEventListener("click", function () { map.select(map.sel - 1, true); }); $("#mapNext", root).addEventListener("click", function () { map.select(map.sel + 1, true); });
+      $("#mapPrev", root).addEventListener("click", function () {
+        map.select(map.sel + 1, true);
+      });
+      $("#mapNext", root).addEventListener("click", function () {
+        map.select(map.sel - 1, true);
+      });
       var fitted = false;
       root._fit = function () { if (!fitted || true) { map.fit(); map.select(Math.max(0, map.sel), false); fitted = true; } };
       root._reset = function () { setOpen(false); map.sel = 0; map.fit(); map.select(0, false); };
@@ -347,6 +353,11 @@
       var cake = $("#cdCake", root), card = $("#cdCard", root), bg = $(".bg", root), fill = $("#holdFill", root), hold = $("#hold", root);
       var flames = $$(".flame", root), COLS = ["#9ad8b0", "#f6d57d", "#f48fb1", "#b79df0", "#ef7a6f"], order = [2, 1, 3, 0, 4], thr = [.7, 1.3, 1.9, 2.5, 3.1];
       var blow = 0, holding = false, done = false, last = 0, raf = 0, active = false, audio = null;
+      // Crowd celebration sound
+      var celebrationAudio = new Audio(CFG.transitionSfx.src);
+      celebrationAudio.preload = "auto";
+      celebrationAudio.volume = CFG.transitionSfx.volume ?? 0.7;
+      celebrationAudio.load();
       var tiny = COLS.map(function (c) { return '<i style="--c:' + c + '"></i>'; }).join(""); $("#tinyC", root).innerHTML = tiny; $("#tinyD", root).innerHTML = tiny;
       function whoosh(on) {
         try {
@@ -367,7 +378,17 @@
         raf = (holding || (blow > 0 && !done)) && active ? requestAnimationFrame(loop) : 0;
       }
       function finish() {
-        done = true; holding = false; whoosh(false); cake.classList.remove("blow"); cake.classList.add("dark"); card.dataset.state = "done"; doneAt = performance.now(); bg.classList.add("done"); fill.style.width = "0";
+        done = true;
+        var c = CFG.transitionSfx || {};
+
+        if (c.enabled && celebrationAudio) {
+          celebrationAudio.volume = c.volume ?? 0.7;
+          celebrationAudio.currentTime = 0;
+
+          celebrationAudio.play().catch(function (err) {
+            console.warn("Celebration audio failed:", err);
+          });
+        }holding = false; whoosh(false); cake.classList.remove("blow"); cake.classList.add("dark"); card.dataset.state = "done"; doneAt = performance.now(); bg.classList.add("done"); fill.style.width = "0";
         var r = cake.getBoundingClientRect(); setTimeout(function () { U.burst(r.left + r.width / 2, r.top + r.height * .3, 90, 1.1); }, 350);
       }
       function reset() {
