@@ -197,9 +197,10 @@
     s += '<path d="M170 160 L60 80 A136 136 0 0 1 150 28Z" fill="#fff" opacity=".18"/><path d="M170 160 L280 240 A136 136 0 0 1 190 292Z" fill="#fff" opacity=".14"/>';
     s += '<circle cx="170" cy="160" r="46" fill="#f98fa6"/><circle cx="170" cy="160" r="46" fill="none" stroke="#fff" stroke-opacity=".5"/>' + heart(150, 142, 0.4, "#d6264a") + '</g>';
     s += '<circle cx="170" cy="160" r="4" fill="#fff" opacity=".9"/>';
-    s += '<g class="tonearm" style="transform-origin:300px 52px"><circle cx="300" cy="52" r="24" fill="#f3d27a" stroke="#d9b24f" stroke-width="3"/><circle cx="300" cy="52" r="13" fill="#fff4cf"/>' +
-      '<rect x="288" y="20" width="24" height="30" rx="10" fill="#4a2f55"/><path d="M300 56 C300 120 276 180 262 236" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M300 56 C300 120 276 180 262 236" stroke="#e2d6e8" stroke-width="2" stroke-linecap="round" fill="none"/>' +
-      '<g transform="translate(262 236) rotate(18)"><rect x="-10" y="-4" width="20" height="34" rx="6" fill="#e0314e"/><rect x="-5" y="26" width="10" height="9" rx="2" fill="#4a2f55"/></g></g>';
+    s +=
+      '<g class="tonearm" style="transform-origin:300px 52px"><circle cx="300" cy="52" r="24" fill="#f3d27a" stroke="#d9b24f" stroke-width="3"/><circle cx="300" cy="52" r="13" fill="#fff4cf"/>' +
+      '<rect x="288" y="20" width="24" height="30" rx="10" fill="#4a2f55"/><path d="M300 56 C300 100 299 140 297 181" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M300 56 C300 100 299 140 297 181" stroke="#e2d6e8" stroke-width="2" stroke-linecap="round" fill="none"/>' +
+      '<g transform="translate(297 179) rotate(4)"><rect x="-10" y="-4" width="20" height="34" rx="6" fill="#e0314e"/><rect x="-5" y="26" width="10" height="9" rx="2" fill="#4a2f55"/></g></g>';
     s += '<circle cx="36" cy="276" r="14" fill="#fff" stroke="#e5314f" stroke-width="4"/><circle cx="36" cy="276" r="4" fill="#e5314f"/>';
     s += '<circle cx="64" cy="284" r="3" fill="#e5a4b8"/></svg>';
     return s;

@@ -444,7 +444,7 @@ kbd { font: 600 10.5px var(--f-body); padding: 2px 7px; border-radius: 6px; back
 .tt .platter { transform-box: view-box; }
 .tt.playing .platter { animation: spin 4s linear infinite; }
 .tt .tonearm { transition: transform 1s cubic-bezier(.4, 0, .2, 1); transform: rotate(-4deg); transform-origin: 300px 52px; }
-.tt.playing .tonearm { transform: rotate(-17deg); }
+.tt.playing .tonearm { transform: rotate(47deg); }
 .song-card { width: min(100%, 400px); padding: 20px 18px 16px; }
 .song-card h2 { font-family: var(--f-display); font-weight: 400; font-size: 36px; margin-top: 4px; }
 .song-card .script { color: var(--rose); font-size: 26px; line-height: 1; margin-top: 4px; }

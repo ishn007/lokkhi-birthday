@@ -230,7 +230,7 @@ window.SITE = {
       photo: "assets/memories/freolento.jpg",
     },
     {
-      name: "The Italia, Chittagong",
+      name: "The Eatalia, Chittagong",
       lat: 22.3596,
       lng: 91.8224,
       note: "7th Floor, Forum Centre, 787/863 CDA Avenue, Chattogram",
