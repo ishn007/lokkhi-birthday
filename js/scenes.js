@@ -195,16 +195,14 @@
     },
     mount: function (root) {
       var idx = 0, last = -1, bookIn = $("#bookIn", root);
-      function pages() { return U.isDesktop() ? CFG.story.pages : CFG.story.phonePages; }
+      function pages() { return CFG.story.chapters; }
       function paths(p) { var a = p.photos || (p.photo != null ? [CFG.photos.story[p.photo] || ""] : []); return a.slice(0, 3); }
-      // function one(src, k, p) { var ph = CFG.photos.story.indexOf(src); return '<div class="pg-photo' + (k != null ? " pc" + k : "") + '"><i class="tape t1"></i><i class="tape t2"></i>' + img(src, (ph < 0 ? (k || 0) : ph) + 1, "", "") + (p.caption && (k == null || k === p._last) ? '<div class="cap">' + esc(p.caption) + "</div>" : "") + "</div>"; }
-      // function photosHTML(p, cls) { var a = paths(p); if (a.length < 2) return a.length ? one(a[0], null, p) : ""; p = { caption: p.caption, _last: a.length - 1 }; return '<div class="' + cls + ' n' + a.length + '">' + a.map(function (s, k) { return one(s, k, p); }).join("") + "</div>"; }
-      // function artHTML(p) {
-      //   if (p.art === "photo") return photosHTML(p, "pg-collage");
-      //   if (p.art === "balloons") return '<div class="pg-art" style="background:#ffe6c2">' + art("balloons") + "</div>";
-      //   if (p.art === "cake") return '<div class="pg-art" style="background:#fbc0bb">' + art("cake", "") + "</div>";
-      //   return "";
-      // }
+      function artHTML(p) {
+        if (p.art === "photo") return photosHTML(p, "pg-collage");
+        if (p.art === "balloons") return '<div class="pg-art" style="background:#ffe6c2">' + art("balloons") + "</div>";
+        if (p.art === "cake") return '<div class="pg-art" style="background:#fbc0bb">' + art("cake", "") + "</div>";
+        return "";
+      }
       function one(src, k, p) {
         var ph = CFG.photos.story.indexOf(src);
         var caption = p.captions
@@ -243,11 +241,37 @@
       }
       function render(dir) {
         var P = pages(), n = P.length; idx = Math.max(0, Math.min(idx, n - 1)); var p = P[idx], d = U.isDesktop(), h = "";
-        if (d) h += '<div class="page-l page-anim">' + artHTML(p) + "</div>";
-        h += '<div class="page-r page-anim">' + (!d && p.sticker ? '<span class="sticker">' + art(p.sticker) + "</span><i class=\"ribbon\"></i>" : "") +
-          '<div class="chap">' + esc(p.title) + "</div>";
-        if (d && p.end) h += '<div class="mini-map">' + art("map") + '</div><div class="page-end" style="text-align:center">' + esc(p.text) + " ♥</div>";
-        else h += (!d && paths(p).length ? '<div class="pg-photo-m' + (paths(p).length > 1 ? " multi" : "") + '">' + photosHTML(p, "pg-collage-m") + "</div>" : "") + (p.text ? '<div class="page-text' + (p.drop ? " drop" : "") + '">' + para(p.text) + "</div>" : "") + (!d && p.map ? '<div class="mini-map">' + art("map") + "</div>" : "") + (p.end ? '<div class="page-end">' + esc(p.end) + "</div>" : "");
+        if (d)
+          h +=
+            '<div class="page-l page-anim">' +
+            photosHTML(p, "pg-collage") +
+            "</div>";
+        h +=
+          '<div class="page-r page-anim">' +
+          (!d && p.sticker
+            ? '<span class="sticker">' +
+              art(p.sticker) +
+              '</span><i class="ribbon"></i>'
+            : "") +
+          '<div class="chap">' +
+          esc(p.title) +
+          "</div>" +
+          (!d && paths(p).length
+            ? '<div class="pg-photo-m' +
+              (paths(p).length > 1 ? " multi" : "") +
+              '">' +
+              photosHTML(p, "pg-collage-m") +
+              "</div>"
+            : "") +
+          (p.text
+            ? '<div class="page-text' +
+              (p.drop ? " drop" : "") +
+              '">' +
+              para(p.text) +
+              "</div>"
+            : "") +
+          (p.map ? '<div class="mini-map">' + art("map") + "</div>" : "") +
+          (p.end ? '<div class="page-end">' + esc(p.end) + "</div>" : "");
         h += '<span class="page-no">' + (idx + 1) + "</span></div>";
         bookIn.innerHTML = h; hydrate(bookIn); if (dir !== 0 && !d) { var sc = $(".sc-in", root); if (sc) sc.scrollTop = 0; }
         $("#pgDots", root).innerHTML = P.map(function (_, i) { return "<i" + (i === idx ? ' class="on"' : "") + "></i>"; }).join("");
@@ -336,12 +360,11 @@
       $("#plUp", root).addEventListener("click", function () { setOpen(!card.classList.contains("open")); });
       $("#plHint", root).addEventListener("click", function () { setOpen(true); });
       $("#zIn", root).addEventListener("click", function () { map.zoomBy(1); }); $("#zOut", root).addEventListener("click", function () { map.zoomBy(-1); });
-      // $("#mapPrev", root).addEventListener("click", function () { map.select(map.sel - 1, true); }); $("#mapNext", root).addEventListener("click", function () { map.select(map.sel + 1, true); });
       $("#mapPrev", root).addEventListener("click", function () {
-        map.select(map.sel + 1, true);
+        map.select(map.sel - 1, true);
       });
       $("#mapNext", root).addEventListener("click", function () {
-        map.select(map.sel - 1, true);
+        map.select(map.sel + 1, true);
       });
       var fitted = false;
       root._fit = function () { if (!fitted || true) { map.fit(); map.select(Math.max(0, map.sel), false); fitted = true; } };
@@ -363,9 +386,9 @@
     },
     enter: function () {
       var from = new Date(CFG.ourDate.iso + "T00:00:00+06:00"), now = new Date(), fut = from > now, a = fut ? now : from, b = fut ? from : now;
-      var days = Math.floor((b - a) / 864e5), m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(), dd = b.getDate() - a.getDate();
+      var days = (fut ? Math.ceil : Math.floor)((b - a) / 864e5), m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(), dd = b.getDate() - a.getDate();
       if (dd < 0) { m--; dd += new Date(b.getFullYear(), b.getMonth(), 0).getDate(); }
-      $("#dWord").textContent = fut ? "days to go" : "days since that day";
+      $("#dWord").textContent = fut ? (days === 1 ? "day to go" : "days to go") : days === 0 ? "days left, it's today! 🎉" : (days === 1 ? "day since that day" : "days since that day");
       $("#dM").textContent = m + (m === 1 ? " month" : " months"); $("#dD").textContent = dd + (dd === 1 ? " day" : " days");
       var el = $("#dDays"), t0 = performance.now(); (function step(t) { var k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(days * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
     },

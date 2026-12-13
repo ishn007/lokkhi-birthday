@@ -96,41 +96,41 @@ window.SITE = {
      More than 3 paths are ignored (only the first 3 are shown). An optional caption: "..." is
      written under the last photo. (Old style photo: N, an index into photos.story above, still works.) */
   story: {
-    pages: [
-      {
-        art: "photo",
-        photos: ["assets/memories/story-1.2.jpg"],
-        title: "Chapter I",
-        drop: true,
-        text: "Everything began right here, our very first date at Rio Coffee. The moment I saw you and heard you speak, I found myself falling in love with you, quietly, in my heart. The flower you gave me was the very first flower I had ever received as a gift from someone, and yeah it'll always hold a special place in my heart for a lifetime. Although we didn’t take any pictures on our first date, I came home and took this one just to preserve that beautiful memory. ❤️",
-      },
-      {
-        art: "photo",
-        photos: ["assets/memories/story-2.2.jpeg"],
-        title: "Chapter I, continued",
-        text: "9th March 2026 - our second date, once again at Barcode, Gate 2. I finally gathered the courage to hold your warm hands and place mine in your soft hands for the very first time, even though you had to put in quite a bit of effort to help me overcome my shyness. And then, we had another coffee date together. ❤️ 💗",
-      },
-      {
-        art: "cake",
-        title: "Chapter I, continued",
-        text: "And that movie, *Bonolota Express*, will always hold a special place in my heart, not just because of the movie itself, but because I got to experience that day with you.\nMaybe we don't have a perfect story, and we don't always get everything right.",
-      },
-      {
-        art: "photo",
-        photos: ["assets/memories/story-2.1.jpeg"],
-        title: "Chapter I, continued",
-        text: "But if there's one story I'd choose to live again and again, it would always be ours.\nAnd I hope this is just the beginning of thousands of beautiful memories yet to come.\nTo more dates, more trips, more laughter, more kisses, and a lifetime of us. 🥹 💖 💋",
-      },
-      {
-        art: "photo",
-        photos: ["assets/memories/story-1.1.jpg"],
-        caption: "Looking at me",
-        title: "Chapter 2",
-        end: true,
-        text: "To be continued…",
-      },
-    ],
-    phonePages: [
+    // pages: [
+    //   {
+    //     art: "photo",
+    //     photos: ["assets/memories/story-1.2.jpg"],
+    //     title: "Chapter I",
+    //     drop: true,
+    //     text: "Everything began right here, our very first date at Rio Coffee. The moment I saw you and heard you speak, I found myself falling in love with you, quietly, in my heart. The flower you gave me was the very first flower I had ever received as a gift from someone, and yeah it'll always hold a special place in my heart for a lifetime. Although we didn’t take any pictures on our first date, I came home and took this one just to preserve that beautiful memory. ❤️",
+    //   },
+    //   {
+    //     art: "photo",
+    //     photos: ["assets/memories/story-2.2.jpeg"],
+    //     title: "Chapter I, continued",
+    //     text: "9th March 2026 - our second date, once again at Barcode, Gate 2. I finally gathered the courage to hold your warm hands and place mine in your soft hands for the very first time, even though you had to put in quite a bit of effort to help me overcome my shyness. And then, we had another coffee date together. ❤️ 💗",
+    //   },
+    //   {
+    //     art: "cake",
+    //     title: "Chapter I, continued",
+    //     text: "And that movie, *Bonolota Express*, will always hold a special place in my heart, not just because of the movie itself, but because I got to experience that day with you.\nMaybe we don't have a perfect story, and we don't always get everything right.",
+    //   },
+    //   {
+    //     art: "photo",
+    //     photos: ["assets/memories/story-2.1.jpeg"],
+    //     title: "Chapter I, continued",
+    //     text: "But if there's one story I'd choose to live again and again, it would always be ours.\nAnd I hope this is just the beginning of thousands of beautiful memories yet to come.\nTo more dates, more trips, more laughter, more kisses, and a lifetime of us. 🥹 💖 💋",
+    //   },
+    //   {
+    //     art: "photo",
+    //     photos: ["assets/memories/story-1.1.jpg"],
+    //     caption: "Looking at me",
+    //     title: "Chapter 2",
+    //     end: true,
+    //     text: "To be continued…",
+    //   },
+    // ],
+    chapters: [
       {
         title: "Chapter I",
         drop: true,
@@ -166,7 +166,7 @@ window.SITE = {
         text: "[drop]B[/drop]analata Express, our very first movie date! We enjoyed watching it together during Eid, and you treated me at Terracotta afterwards as a little thank-you for showing you the movie. 🥰❤️",
       },
       {
-        title: "Chapter 5 - Eternal Love",
+        title: "Chapter V - Eternal Love",
         sticker: "balloons",
         photos: [
           "assets/memories/story-5.1.jpg",
@@ -292,6 +292,13 @@ window.SITE = {
       note: "Jamboree Field, Agrabad, Chattogram",
       photo: "assets/memories/sishu-park.jpg",
     },
+    {
+      name: "Foy's Lake",
+      lat: 22.3667,
+      lng: 91.795,
+      note: "Foy's Lake Concord, Zakir Hossain Rd, Pahartali, Chattogram",
+      photo: "assets/memories/foys-lake.jpg",
+    },
   ],
 
   /* Map tiles. Default: OpenStreetMap standard tiles - free, NO API key needed (fine for a small personal site;
@@ -305,9 +312,9 @@ window.SITE = {
 
   /* ---------- Scene 7: Our date (will be changed later) ---------- */
   ourDate: {
-    iso: "2027-01-10",
-    label: "January 10, 2027",
-    place: "Your Fav Place",
+    iso: "2027-01-14",
+    label: "January 14, 2027",
+    place: "Terracotta",
   },
 
   /* ---------- Scene 8: Our song ----------
