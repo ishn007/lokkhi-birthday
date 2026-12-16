@@ -7,7 +7,7 @@
   }
   function MiniMap(host, o) {
     var self = this, SVGNS = "http://www.w3.org/2000/svg";
-    self.host = host; self.o = o; self.places = o.places || []; self.z = 13; self.cx = 0; self.cy = 0; self.sel = -1; self.tiles = {};
+    self.host = host; self.o = o; self.places = o.places || []; self.z = 13; self.cx = 0; self.cy = 0; self.sel = -1; self.tiles = {}; self.anim = 0; self.goal = null;
     host.innerHTML = '<div class="tiles"></div><svg class="route"><path d="" fill="none" stroke="#f48fb1" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 9"/></svg><div class="pins"></div>';
     self.tilesEl = host.querySelector(".tiles"); self.pathEl = host.querySelector("path"); self.pinsEl = host.querySelector(".pins");
     self.pins = self.places.map(function (p, i) {
@@ -20,6 +20,7 @@
     var drag = null;
     host.addEventListener("pointerdown", function (e) {
       if (e.target.closest(".pin") || e.target.closest("button")) return;
+      self.stop();
       drag = { x: e.clientX, y: e.clientY, cx: self.cx, cy: self.cy }; host.setPointerCapture(e.pointerId);
     });
     host.addEventListener("pointermove", function (e) { if (!drag) return; self.cx = drag.cx - (e.clientX - drag.x); self.cy = drag.cy - (e.clientY - drag.y); self.render(); });
@@ -29,6 +30,12 @@
     host.addEventListener("wheel", function (e) { e.preventDefault(); if (Date.now() - wheelT < 250) return; wheelT = Date.now(); self.zoomBy(e.deltaY < 0 ? 1 : -1); }, { passive: false });
     if (window.ResizeObserver) { self.ro = new ResizeObserver(function () { self.render(); }); self.ro.observe(host); }
   }
+  /* End a running move before anything else changes the position. finish: jump to where it was going. */
+  MiniMap.prototype.stop = function (finish) {
+    if (!this.anim) return;
+    cancelAnimationFrame(this.anim); this.anim = 0;
+    if (finish) { this.cx = this.goal.x; this.cy = this.goal.y; }
+  };
   MiniMap.prototype.render = function () {
     var self = this, w = self.host.clientWidth, h = self.host.clientHeight; if (!w || !h || (!self.cx && !self.cy)) return; /* wait for fit(): avoids useless tile requests at 0,0 */
     var z = self.z, n = Math.pow(2, z), left = self.cx - w / 2, top = self.cy - h / 2, need = {};
@@ -69,22 +76,23 @@
       var a = project(maxLa, minLn, z), b = project(minLa, maxLn, z);
       if (b.x - a.x <= w - padX * 2 && b.y - a.y <= h - padTop - padBot) break;
     }
-    self.z = Math.min(z+2, 16);
+    self.stop(); self.z = Math.min(z+2, 16);
     var A = project(maxLa, minLn, self.z), B = project(minLa, maxLn, self.z);
     self.cx = (A.x + B.x) / 2; self.cy = (A.y + B.y) / 2 - (padTop - padBot) / 2; self.render();
   };
   MiniMap.prototype.zoomBy = function (dz) {
     var self = this, z2 = Math.max(4, Math.min(18, self.z + dz)); if (z2 === self.z) return;
+    self.stop(true);
     var f = Math.pow(2, z2 - self.z); self.z = z2; self.cx *= f; self.cy *= f;
     for (var k in self.tiles) self.tilesEl.removeChild(self.tiles[k]); self.tiles = {}; self.render();
   };
   MiniMap.prototype.select = function (i, pan) {
     var self = this, n = self.places.length; if (!n) return;
-    i = (i + n) % n; self.sel = i;
+    i = (i + n) % n; self.sel = i; self.stop();
     self.pins.forEach(function (p, j) { p.classList.toggle("on", j === i); });
     if (pan) {
-      var q = project(self.places[i].lat, self.places[i].lng, self.z), sx = self.cx, sy = self.cy, tx = q.x, ty = q.y - self.host.clientHeight * .12, t0 = performance.now();
-      (function step(t) { var k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3); self.cx = sx + (tx - sx) * e; self.cy = sy + (ty - sy) * e; self.render(); if (k < 1) requestAnimationFrame(step); })(t0);
+      var q = project(self.places[i].lat, self.places[i].lng, self.z), sx = self.cx, sy = self.cy, tx = q.x, ty = q.y - self.host.clientHeight * .12, t0 = performance.now(); self.goal = { x: tx, y: ty };
+      (function step(t) { var k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3); self.cx = sx + (tx - sx) * e; self.cy = sy + (ty - sy) * e; self.render(); self.anim = k < 1 ? requestAnimationFrame(step) : 0; })(t0);
     } else self.render();
     if (self.o.onSelect) self.o.onSelect(i);
   };

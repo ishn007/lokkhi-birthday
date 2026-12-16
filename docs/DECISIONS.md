@@ -1,3 +1,5 @@
+> History note from when the site was built. It can be out of date: `README.md` and `js/config.js` are current.
+
 # Decisions (final, from the user)
 
 1. Countdown and unlock: January 10, 2027, 12:00 AM Bangladesh time (UTC+6). (Earlier plan was Nov 10, 2026: superseded.)

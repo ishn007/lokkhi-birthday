@@ -1,4 +1,5 @@
-/* The ten scenes (plus the intro). Each scene: build() -> HTML, mount(root) wires it up, enter()/leave() run on show/hide. */
+/* The ten scenes (plus the intro). Each scene: build() -> HTML, mount(root) wires it up, enter()/leave() run on show/hide.
+   empty() -> true when config.js has nothing for the scene; it is then left out. */
 (function () {
   var CFG = window.SITE, A = window.ART, $ = U.$, $$ = U.$$, esc = U.esc, img = U.img;
   var I = function (p, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg>"; };
@@ -46,20 +47,20 @@
         esc(CFG.hero.line) +
         "</p>" +
         '<div class="hero-stage reveal" style="--d:220"><div class="digit d1">' +
-        digits[0] +
+        (digits[0] || "") +
         '</div><div class="digit d2">' +
         (digits[1] || "") +
         "</div>" +
         '<div class="hero-cake">' +
         art("cake", 'data-flames="1"') +
         "</div>" +
-        [0, 1, 2, 3]
-          .map(function (i) {
+        P.slice(0, 4)
+          .map(function (src, i) {
             return (
               '<div class="polaroid p' +
               (i + 1) +
               '">' +
-              img(P[i], i + 1, "", "") +
+              img(src, i + 1, "", "", true) +
               "</div>"
             );
           })
@@ -71,55 +72,20 @@
         "Open my gift</button></div></div>"
       );
     },
-    // mount: function (root) { tickCount(); root._t = setInterval(tickCount, 1000); },
-    // enter: function () { U.rain(true); }, leave: function () { U.rain(false); },
-    mount: function (root) {
-      tickCount();
-      root._t = setInterval(tickCount, 1000);
-
-      var introAudio = new Audio("assets/audio/twisterium-happy-birthday.mp3");
-      introAudio.loop = true;
-      introAudio.volume = 0.5;
-      introAudio.preload = "auto";
-
-      var startIntroMusic = function () {
-        if (introAudio.paused) {
-          introAudio.play().catch(function (err) {
-            console.warn("Intro music failed:", err);
-          });
-        }
-      };
-
-      root.addEventListener("pointerdown", startIntroMusic, {
-        once: true,
-        capture: true,
-      });
-
-      root._stopIntroAudio = function () {
-        introAudio.pause();
-        introAudio.currentTime = 0;
-      };
-    },
-
-    enter: function () {
-      U.rain(true);
-    },
-
-    leave: function (root) {
-      U.rain(false);
-      if (root._stopIntroAudio) root._stopIntroAudio();
-    },
+    enter: function (root) { tickCount(); root._t = setInterval(tickCount, 1000); U.rain(true); Sound.track("intro"); },
+    leave: function (root) { clearInterval(root._t); U.rain(false); Sound.track("music"); },
   };
   function tickCount() {
     var r = U.remaining(), el = $("#count"); if (!el) return;
     var b = el.querySelectorAll("b"), v = [r.d, r.h, r.m, r.s];
     for (var i = 0; i < 4; i++) b[i].textContent = U.pad(v[i]);
-    var btn = $("#openGift"); if (btn) btn.classList.toggle("locked", !r.done && !U.previewMode());
+    var btn = $("#openGift"); if (btn) btn.classList.toggle("locked", U.locked());
   }
 
   /* ===================== 1 LETTER ===================== */
   var letter = {
     id: "letter", label: "The letter", icon: "💌", bg: "letter",
+    empty: function () { return !CFG.letter.paragraphs.length; },
     build: function () {
       var L = CFG.letter;
       return '<div class="sc-in"><div class="env-wrap" data-state="closed">' +
@@ -127,7 +93,7 @@
         '<article class="letter-card"><div class="lc-head"><div><span class="eyebrow">Open the envelope</span><h2>A letter for you</h2></div>' +
         '<div class="lc-btns"><button class="chip-btn" data-act="toggle" aria-label="Open or close the letter"><span class="chev">' + IC.up + '</span></button><button class="chip-btn" data-act="close" aria-label="Close the letter">' + IC.x + "</button></div></div>" +
         '<div class="lc-body"><div class="hi">' + esc(L.greeting) + "</div>" + L.paragraphs.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") +
-        '<div class="polaroid-big">' + img(CFG.photos.letter, 0, "", "") + '</div><div class="sign">' + esc(L.signature) + "</div></div></article>" +
+        '<div class="polaroid-big">' + img(CFG.photos.letter, 0, "", "Photo in the letter") + '</div><div class="sign">' + esc(L.signature) + "</div></div></article>" +
         '<div class="envelope front"><div class="env-front"><i class="fl"></i><i class="fr"></i><i class="fb"></i><i class="ft"></i></div>' +
         '<button class="seal" aria-label="Open the letter">' + '<svg viewBox="0 0 100 100"><path d="' + A.HEART + '" fill="#ffd6dd" fill-opacity=".85"/></svg></button>' +
         '<span class="pull-hint">⌃ PULL UP TO READ</span></div></div></div>';
@@ -151,6 +117,7 @@
   /* ===================== 2 WHAT I LOVE (claw) ===================== */
   var love = {
     id: "love", label: "What I love", icon: "🧸", bg: "love",
+    empty: function () { return !CFG.reasons.length; },
     build: function () {
       return '<div class="sc-in"><div class="love-grid" data-view="game">' +
         '<div class="love-head card m-only reveal"><h2>What I love about you</h2><div class="seg"><button data-v="game" class="on" aria-label="Show the game">' + IC.game + '</button><button data-v="list" aria-label="Show the list">' + IC.list + "</button></div></div>" +
@@ -175,7 +142,7 @@
       $$(".seg button", root).forEach(function (b) { b.addEventListener("click", function () { view(b.dataset.v); }); });
       $("#backGame", root).addEventListener("click", function () { view("game"); });
       root._claw = window.initClaw(root, {
-        reasons: CFG.reasons, art: A, toast: U.toast, burst: U.burst,
+        reasons: CFG.reasons, art: A, burst: U.burst,
         onComplete: function () { if (!U.isDesktop()) setTimeout(function () { view("list"); }, 1700); },
       });
       root._key = function (k, e) { return root._claw.key(k, e, true); };
@@ -188,6 +155,7 @@
   /* ===================== 3 OUR STORY ===================== */
   var story = {
     id: "story", label: "Our story", icon: "📖", bg: "story",
+    empty: function () { return !CFG.story.chapters.length; },
     build: function () {
       return '<div class="sc-in"><div class="s-head reveal"><span class="eyebrow">Chapter by chapter</span><h2>Our story</h2></div>' +
         '<div class="book reveal" style="--d:80"><div class="book-in" id="bookIn"></div></div>' +
@@ -197,12 +165,6 @@
       var idx = 0, last = -1, bookIn = $("#bookIn", root);
       function pages() { return CFG.story.chapters; }
       function paths(p) { var a = p.photos || (p.photo != null ? [CFG.photos.story[p.photo] || ""] : []); return a.slice(0, 3); }
-      function artHTML(p) {
-        if (p.art === "photo") return photosHTML(p, "pg-collage");
-        if (p.art === "balloons") return '<div class="pg-art" style="background:#ffe6c2">' + art("balloons") + "</div>";
-        if (p.art === "cake") return '<div class="pg-art" style="background:#fbc0bb">' + art("cake", "") + "</div>";
-        return "";
-      }
       function one(src, k, p) {
         var ph = CFG.photos.story.indexOf(src);
         var caption = p.captions
@@ -215,7 +177,7 @@
           '<div class="pg-photo' +
           (k != null ? " pc" + k : "") +
           '"><i class="tape t1"></i><i class="tape t2"></i>' +
-          img(src, (ph < 0 ? k || 0 : ph) + 1, "", "") +
+          img(src, (ph < 0 ? k || 0 : ph) + 1, "", caption || "Photo in " + (p.title || "our story")) +
           (caption ? '<div class="cap">' + esc(caption) + "</div>" : "") +
           "</div>"
         );
@@ -224,7 +186,7 @@
       function photosHTML(p, cls) {
         var a = paths(p);
         if (a.length < 2) return a.length ? one(a[0], null, p) : "";
-        p = { caption: p.caption, captions: p.captions, _last: a.length - 1 };
+        p = { title: p.title, caption: p.caption, captions: p.captions, _last: a.length - 1 };
         return (
           '<div class="' +
           cls +
@@ -254,7 +216,7 @@
               '</span><i class="ribbon"></i>'
             : "") +
           '<div class="chap">' +
-          esc(p.title) +
+          esc(p.title || "") +
           "</div>" +
           (!d && paths(p).length
             ? '<div class="pg-photo-m' +
@@ -291,6 +253,7 @@
   var WC = ["#f48fb1", "#a98ae6", "#6fcf9d", "#ffc23d"];
   var wishes = {
     id: "wishes", label: "Wishes", icon: "⭐", bg: "wishes",
+    empty: function () { return !CFG.wishes.length; },
     build: function () {
       return '<div class="sc-in center"><div class="wish-grid"><div class="wish-jar reveal" style="--d:60">' + art("jar") + "</div>" +
         '<div class="wish-copy"><div class="s-head reveal"><span class="eyebrow">Make a wish</span><h2 class="title" style="font-size:clamp(30px,8vw,40px);margin-top:4px">Wishes for your new year</h2></div><div class="notes">' +
@@ -306,6 +269,7 @@
   /* ===================== 5 MOMENTS ===================== */
   var moments = {
     id: "moments", label: "Moments", icon: "📷", bg: "moments",
+    empty: function () { return !CFG.photos.booth.length; },
     build: function () {
       return '<div class="sc-in"><div class="m-grid"><div class="m-booth reveal">' + art("booth") + '</div><div class="m-right">' +
         '<div class="m-title reveal" style="--d:60"><span class="eyebrow">Say cheese!</span><h2>My Favs</h2><div class="cnt" id="mCnt"></div><span class="stick-booth">' + art("booth") + '</span></div>' +
@@ -316,7 +280,7 @@
       var all = CFG.photos.booth, strips = [], i, cur = 0, last = null;
       for (i = 0; i < all.length; i += 4) strips.push(all.slice(i, i + 4));
       function strip(s, k) {
-        return '<div class="strip s' + (k % 3) + (U.isDesktop() ? "" : " strip-in") + '"><i class="tp"></i>' + s.map(function (src, j) { return img(src, k * 4 + j, "ph", ""); }).join("") +
+        return '<div class="strip s' + (k % 3) + (U.isDesktop() ? "" : " strip-in") + '"><i class="tp"></i>' + s.map(function (src, j) { return img(src, k * 4 + j, "ph", "Our moments, photo " + (k * 4 + j + 1)); }).join("") +
           '<div class="stamp">' + IC.heart + CFG.boothStamp + "</div></div>";
       }
       function render() {
@@ -336,6 +300,7 @@
   /* ===================== 6 PLACES ===================== */
   var places = {
     id: "places", label: "Places", icon: "🗺️", bg: "places",
+    empty: function () { return !CFG.places.length; },
     build: function () {
       return '<div class="sc-in"><div class="pl-grid"><div class="pl-art">' + art("map") + "</div>" +
         '<div class="pl-card" id="plCard"><div class="map" id="map"></div>' +
@@ -374,10 +339,14 @@
   };
 
   /* ===================== 7 OUR DATE ===================== */
+  /* All dates are counted in Bangladesh time (UTC+6), wherever the visitor is. Read the result with getUTC...(). */
+  function inDhaka(t) { return new Date(+t + 6 * 36e5); }
+  var ourDay = new Date(CFG.ourDate.iso + "T00:00:00+06:00");
   var date = {
     id: "date", label: "Our date", icon: "📅", bg: "date",
+    empty: function () { return !CFG.ourDate.iso; },
     build: function () {
-      var d = new Date(CFG.ourDate.iso + "T00:00:00+06:00");
+      var d = ourDay;
       return '<div class="sc-in center"><div class="date-grid"><div class="cal reveal"><div class="cal-base"><i class="ring r1"></i><i class="ring r2"></i><div class="cal-stack"><div class="mo">' +
         d.toLocaleString("en", { month: "long", timeZone: "Asia/Dhaka" }).toUpperCase() + '</div><div class="dy">' + d.toLocaleString("en", { day: "numeric", timeZone: "Asia/Dhaka" }) + '</div><div class="yr">' + d.toLocaleString("en", { year: "numeric", timeZone: "Asia/Dhaka" }) + "</div></div>" +
         '<span class="heart-sticker"><svg viewBox="0 0 100 100"><path d="' + A.HEART + '" fill="#e5314f"/><path d="M22 24 C22 18 28 14 34 16" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round" fill="none"/></svg></span></div></div>' +
@@ -385,9 +354,9 @@
         '<div class="days"><b id="dDays">0</b><span id="dWord">days since that day</span></div><div class="chips"><span id="dM"></span><span id="dD"></span></div></div></div></div>';
     },
     enter: function () {
-      var from = new Date(CFG.ourDate.iso + "T00:00:00+06:00"), now = new Date(), fut = from > now, a = fut ? now : from, b = fut ? from : now;
-      var days = (fut ? Math.ceil : Math.floor)((b - a) / 864e5), m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(), dd = b.getDate() - a.getDate();
-      if (dd < 0) { m--; dd += new Date(b.getFullYear(), b.getMonth(), 0).getDate(); }
+      var now = new Date(), fut = ourDay > now, a = inDhaka(fut ? now : ourDay), b = inDhaka(fut ? ourDay : now);
+      var days = (fut ? Math.ceil : Math.floor)((b - a) / 864e5), m = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth(), dd = b.getUTCDate() - a.getUTCDate();
+      if (dd < 0) { m--; dd += new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), 0)).getUTCDate(); }
       $("#dWord").textContent = fut ? (days === 1 ? "day to go" : "days to go") : days === 0 ? "days left, it's today! 🎉" : (days === 1 ? "day since that day" : "days since that day");
       $("#dM").textContent = m + (m === 1 ? " month" : " months"); $("#dD").textContent = dd + (dd === 1 ? " day" : " days");
       var el = $("#dDays"), t0 = performance.now(); (function step(t) { var k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(days * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
@@ -405,6 +374,7 @@
   }
   var song = {
     id: "song", label: "Our song", icon: "💿", bg: "song",
+    empty: function () { return !CFG.song.title && !CFG.song.youtubeId; },
     build: function () {
       var S = CFG.song, link = S.youtubeId ? "https://www.youtube.com/watch?v=" + S.youtubeId : "https://www.youtube.com/results?search_query=" + encodeURIComponent(S.title + " " + S.artist);
       return '<div class="sc-in center"><div class="song-grid"><div class="tt reveal" id="tt">' + art("turntable") + "</div>" +
@@ -413,22 +383,34 @@
         '<div class="song-foot"><a href="' + link + '" target="_blank" rel="noopener">Open on YouTube ↗</a></div></div></div></div>';
     },
     mount: function (root) {
-      var tt = $("#tt", root), player = $("#player", root), st = $("#plState", root);
-      function set(on) { tt.classList.toggle("playing", on);  if (st) st.textContent = on ? "Playing" : "Paused"; U.music.duck(on); }
+      var tt = $("#tt", root), player = $("#player", root), here = false, loading = false;
+      function set(on) { tt.classList.toggle("playing", on);  Sound.duck(on); }
       function toggle() {
         if (!CFG.song.youtubeId) { U.toast("The song link is coming soon 💝"); tt.classList.add("playing"); setTimeout(function () { tt.classList.remove("playing"); }, 2200); return; }
         if (yt.player && yt.player.getPlayerState) { yt.player.getPlayerState() === 1 ? yt.player.pauseVideo() : yt.player.playVideo(); return; }
-        player.classList.add("on");
+        if (loading) return;
+        loading = true; player.classList.add("on");
         loadYT().then(function () {
+          if (!$("#ytHost", player)) player.insertAdjacentHTML("afterbegin", '<div id="ytHost"></div>');
           yt.player = new YT.Player("ytHost", { videoId: CFG.song.youtubeId, width: "100%", height: "100%", playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
-            events: { onReady: function (e) { e.target.playVideo(); }, onStateChange: function (e) { set(e.data === 1); } } });
-        }).catch(function () { player.classList.remove("on"); U.toast("Couldn't reach YouTube. Use the Open on YouTube link."); });
+            events: {
+              onReady: function (e) { loading = false; if (here) e.target.playVideo(); }, /* she may have moved on while it loaded */
+              onStateChange: function (e) { set(e.data === 1); },
+              onError: function () { setTimeout(function () { fail("This video can't play here. Use the Open on YouTube link."); }, 0); },
+            } });
+        }).catch(function () { fail("Couldn't reach YouTube. Use the Open on YouTube link."); });
+      }
+      /* Back to the play button, so the next press starts fresh. */
+      function fail(msg) {
+        loading = false; if (yt.player && yt.player.destroy) yt.player.destroy(); yt.player = null;
+        player.classList.remove("on"); set(false); if (here) U.toast(msg, 4000);
       }
       $("#playBtn", root).addEventListener("click", toggle);
-      root._key = function (k, e) { if (k === " ") { e.preventDefault(); toggle(); return true; } return false; };
-      root._pause = function () { if (yt.player && yt.player.pauseVideo) yt.player.pauseVideo(); set(false); };
+      root._key = function (k, e) { if (k === " ") { e.preventDefault(); if (!e.repeat) toggle(); return true; } return false; };
+      root._enter = function () { here = true; };
+      root._pause = function () { here = false; if (yt.player && yt.player.pauseVideo) yt.player.pauseVideo(); set(false); };
     },
-    leave: function (root) { root._pause(); },
+    enter: function (root) { root._enter(); }, leave: function (root) { root._pause(); },
   };
 
   /* ===================== 9 CANDLES ===================== */
@@ -444,22 +426,10 @@
     mount: function (root) {
       var cake = $("#cdCake", root), card = $("#cdCard", root), bg = $(".bg", root), fill = $("#holdFill", root), hold = $("#hold", root);
       var flames = $$(".flame", root), COLS = ["#9ad8b0", "#f6d57d", "#f48fb1", "#b79df0", "#ef7a6f"], order = [2, 1, 3, 0, 4], thr = [.7, 1.3, 1.9, 2.5, 3.1];
-      var blow = 0, holding = false, done = false, last = 0, raf = 0, active = false, audio = null;
-      // Crowd celebration sound
-      var celebrationAudio = new Audio(CFG.transitionSfx.src);
-      celebrationAudio.preload = "auto";
-      celebrationAudio.volume = CFG.transitionSfx.volume ?? 0.7;
-      celebrationAudio.load();
+      var blow = 0, holding = false, done = false, last = 0, raf = 0, active = false;
       var tiny = COLS.map(function (c) { return '<i style="--c:' + c + '"></i>'; }).join(""); $("#tinyC", root).innerHTML = tiny; $("#tinyD", root).innerHTML = tiny;
-      function whoosh(on) {
-        try {
-          if (!audio) { var C = window.AudioContext || window.webkitAudioContext, ctx = new C(), buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = buf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-            var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; var f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 700; f.Q.value = .6; var g = ctx.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(); audio = { ctx: ctx, g: g }; }
-          if (audio.ctx.state === "suspended") audio.ctx.resume(); audio.g.gain.setTargetAtTime(on ? .07 : 0, audio.ctx.currentTime, .06);
-        } catch (e) {}
-      }
       var doneAt = 0;
-      function setHold(v) { if (done) return; holding = v; hold.classList.toggle("down", v); cake.classList.toggle("blow", v); whoosh(v); kick(); }
+      function setHold(v) { if (done) return; holding = v; hold.classList.toggle("down", v); cake.classList.toggle("blow", v); Sound.wind(v); kick(); }
       function kick() { if (!raf && active) { last = performance.now(); raf = requestAnimationFrame(loop); } }
       function out(i) { var f = flames[i]; if (f && !f.classList.contains("out")) { f.classList.add("out"); $$(".tiny-c", root).forEach(function (t) { t.children[i].classList.add("out"); }); } }
       function loop(t) {
@@ -470,21 +440,12 @@
         raf = (holding || (blow > 0 && !done)) && active ? requestAnimationFrame(loop) : 0;
       }
       function finish() {
-        done = true;
-        var c = CFG.transitionSfx || {};
-
-        if (c.enabled && celebrationAudio) {
-          celebrationAudio.volume = c.volume ?? 0.7;
-          celebrationAudio.currentTime = 0;
-
-          celebrationAudio.play().catch(function (err) {
-            console.warn("Celebration audio failed:", err);
-          });
-        }holding = false; whoosh(false); cake.classList.remove("blow"); cake.classList.add("dark"); card.dataset.state = "done"; doneAt = performance.now(); bg.classList.add("done"); fill.style.width = "0";
+        Sound.play("candles");
+        done = true; holding = false; Sound.wind(false); cake.classList.remove("blow"); cake.classList.add("dark"); card.dataset.state = "done"; doneAt = performance.now(); bg.classList.add("done"); fill.style.width = "0";
         var r = cake.getBoundingClientRect(); setTimeout(function () { U.burst(r.left + r.width / 2, r.top + r.height * .3, 90, 1.1); }, 350);
       }
       function reset() {
-        done = false; holding = false; blow = 0; whoosh(false); flames.forEach(function (f) { f.classList.remove("out"); }); $$(".tiny-c i", root).forEach(function (i) { i.classList.remove("out"); });
+        done = false; holding = false; blow = 0; Sound.wind(false); flames.forEach(function (f) { f.classList.remove("out"); }); $$(".tiny-c i", root).forEach(function (i) { i.classList.remove("out"); });
         cake.classList.remove("dark", "blow"); card.dataset.state = "idle"; bg.classList.remove("done"); fill.style.width = "0";
       }
       ["pointerdown"].forEach(function (e) { hold.addEventListener(e, function (ev) { ev.preventDefault(); hold.setPointerCapture && hold.setPointerCapture(ev.pointerId); setHold(true); }); });
@@ -494,7 +455,7 @@
       $("#goFin", root).addEventListener("click", function () { if (performance.now() - doneAt < 900) return; /* ignore the finger-lift click that lands on this button right after HOLD */ window.App.next(); });
       root._key = function (k, e) { if (k === " " && card.dataset.state === "idle") { e.preventDefault(); if (!e.repeat) setHold(true); return true; } return false; };
       root._keyup = function (k) { if (k === " ") setHold(false); };
-      root._reset = reset; root._active = function (a) { active = a; if (!a) { holding = false; whoosh(false); cake.classList.remove("blow"); } };
+      root._reset = reset; root._active = function (a) { active = a; if (!a) { holding = false; Sound.wind(false); cake.classList.remove("blow"); } };
     },
     enter: function (root) { root._active(true); }, leave: function (root) { root._active(false); root._reset(); },
   };
@@ -503,19 +464,20 @@
   var finale = {
     id: "finale", label: "The wish", icon: "🎈", bg: "finale",
     build: function () {
-      return '<div class="sc-in center"><div class="fin-grid"><div class="reveal"><div class="fin-27"><span>' + digits[0] + "</span><span>" + (digits[1] || "") + "</span></div></div>" +
+      return '<div class="sc-in center"><div class="fin-grid"><div class="reveal"><div class="fin-27"><span>' + (digits[0] || "") + "</span><span>" + (digits[1] || "") + "</span></div></div>" +
         '<div class="fin-text reveal" style="--d:140"><span class="eyebrow" style="margin-top:6px">Wish made</span><h2 class="title" style="margin-top:8px">Happy birthday, <b class="nm">' + esc(CFG.herName) + '<i>!</i></b></h2>' +
         '<div class="sig">With all my love,<br>' + esc(CFG.fromName) + '</div><div class="tiles" id="finTiles"></div><button class="ghost-btn again" id="again">' + IC.redo + "Watch again</button></div></div></div>";
     },
     mount: function (root) {
-      var list = SCENES.slice(1, 9); $("#finTiles", root).innerHTML = list.map(function (s, i) { return '<button data-i="' + i + '" aria-label="' + esc(s.label) + '">' + s.icon + "</button>"; }).join("");
+      var list = SCENES.filter(function (s) { return ["intro", "candles", "finale"].indexOf(s.id) < 0; });
+      $("#finTiles", root).innerHTML = list.map(function (s) { return '<button data-i="' + (SCENES.indexOf(s) - 1) + '" aria-label="' + esc(s.label) + '">' + s.icon + "</button>"; }).join("");
       $$("#finTiles button", root).forEach(function (b) { b.addEventListener("click", function () { window.App.go(+b.dataset.i); }); });
       $("#again", root).addEventListener("click", function () { window.App.restart(); });
     },
     enter: function () { U.rain(true); setTimeout(function () { U.burst(innerWidth * .3, innerHeight * .5, 70, 1); U.burst(innerWidth * .7, innerHeight * .5, 70, 1); }, 500); }, leave: function () { U.rain(false); },
   };
 
-  SCENES = [intro, letter, love, story, wishes, moments, places, date, song, candles, finale];
+  SCENES = [intro, letter, love, story, wishes, moments, places, date, song, candles, finale].filter(function (s) { return !s.empty || !s.empty(); });
 
   /* Replace <span data-art="..."> placeholders with real art. */
   function hydrate(root) {

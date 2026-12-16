@@ -3,7 +3,7 @@ window.initClaw = function (root, o) {
   var $ = function (s) { return root.querySelector(s); };
   var glass = $("#glass"), claw = $("#claw"), rope = $("#rope"), prizesEl = $("#prizes"), listEl = $("#reasons"), foundTxt = $("#foundTxt"), score = $("#score"),
     statusEl = $("#status"), grabBtn = $("#grab"), joy = $("#joy"), knob = $("#knob"), card = $("#revealCard"), cardTxt = $("#revealTxt"), panel = root.querySelector(".love-panel");
-  var R = o.reasons, N = R.length, esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var R = o.reasons, N = R.length, esc = U.esc;
   var CHUTE_X = 0.85, HOME_X = 0.12, MINX = 0.08, MAXX = 0.92;
   var W = 0, H = 0, prizes = [], found = 0, x = HOME_X, drop = 0, mode = "idle", t = 0, carry = null, isActive = false, raf = 0, last = 0, joyX = 0, keys = {}, cardT = 0, finished = false;
   var showAll;
@@ -48,7 +48,13 @@ window.initClaw = function (root, o) {
     if (found >= N) { finished = true; say("You found every reason!"); var rr = glass.getBoundingClientRect(); setTimeout(function () { o.burst(rr.left + rr.width / 2, rr.top + rr.height / 2, 100, 1.1); }, 400); o.onComplete && o.onComplete(); } else say("Got one! " + (N - found) + " to go 💗");
   }
   function revealAll() {
-    prizes.forEach(function (p) { if (!p.caught) { p.caught = true; p.el.remove(); } }); o.list = R.map(function (t, k) { return { text: t, cap: k, fresh: false }; }); found = N; finished = true; renderList(); say("You found every reason!"); o.onComplete && o.onComplete();
+    prizes.forEach(function (p) { if (!p.caught) { p.caught = true; p.el.remove(); } }); o.list = R.map(function (t, k) { return { text: t, cap: k, fresh: false }; }); found = N; finished = true; dropCarried(); renderList(); say("You found every reason!"); o.onComplete && o.onComplete();
+  }
+
+  /* The list is complete: let go of any prize on the way and send the claw home. */
+  function dropCarried() {
+    carry = null; claw.classList.remove("closed"); grabBtn.disabled = true;
+    if (mode === "drop" || mode === "close") mode = "lift"; else if (mode === "haul" || mode === "release") mode = "return";
   }
 
   function startGrab() { if (mode !== "idle" || finished) return; mode = "drop"; grabBtn.disabled = true; claw.classList.remove("closed"); say("Going down…"); loop(); }
@@ -62,7 +68,7 @@ window.initClaw = function (root, o) {
         var best = null, bd = 1; prizes.forEach(function (p) { if (p.caught) return; var d = Math.abs(p.x - x); if (d < bd) { bd = d; best = p; } });
         if (best && bd < 0.06) { carry = best; carry.held = true; carry.el.style.zIndex = 5; carry.el.style.left = x * 100 + "%"; say("Got it! Hold on…"); }
         mode = "lift"; }
-    } else if (mode === "lift") { drop -= maxDrop() * dt / 1.0; if (drop <= 0) { drop = 0; if (carry) mode = "haul"; else { mode = "idle"; claw.classList.remove("closed"); grabBtn.disabled = false; say("So close! Try again"); } }
+    } else if (mode === "lift") { drop -= maxDrop() * dt / 1.0; if (drop <= 0) { drop = 0; if (carry) mode = "haul"; else if (finished) mode = "return"; else { mode = "idle"; claw.classList.remove("closed"); grabBtn.disabled = false; say("So close! Try again"); } }
     } else if (mode === "haul") { x += Math.sign(CHUTE_X - x) * Math.min(Math.abs(CHUTE_X - x), 0.5 * dt); if (Math.abs(CHUTE_X - x) < .003) { mode = "release"; t = 0; claw.classList.remove("closed"); carry.held = false; carry.falling = true; carry.fromTop = carry.top; }
     } else if (mode === "release") { t += dt; var k = Math.min(1, t / 0.5); carry.top = carry.fromTop + (H * 0.97 - prizeH() - carry.fromTop) * k * k; if (t >= 0.5) { var c = carry; carry = null; c.falling = false; catchPrize(c); mode = "return"; }
     } else if (mode === "return") { x += Math.sign(HOME_X - x) * Math.min(Math.abs(HOME_X - x), 0.6 * dt); if (Math.abs(HOME_X - x) < .003) { mode = "idle"; grabBtn.disabled = finished; if (!finished) say("Slide the stick, then press GRAB"); } }
@@ -99,6 +105,7 @@ window.initClaw = function (root, o) {
     active: function (a) { isActive = a; if (a) { measure(); layoutPrizes(); draw(); loop(); } else { keys = {}; joyX = 0; } },
     key: function (k, e, down) {
       var kk = k.length === 1 ? k.toLowerCase() : k;
+      if (kk === " ") e.preventDefault(); /* otherwise Space also presses the focused button, such as Next */
       if (kk === "ArrowLeft" || kk === "ArrowRight" || kk === "a" || kk === "d") { keys[kk] = down; if (down) loop(); return true; }
       if (down && (kk === " " || kk === "ArrowDown") && !e.repeat) { startGrab(); return true; }
       return kk === " ";

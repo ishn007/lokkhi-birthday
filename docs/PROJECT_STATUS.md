@@ -1,3 +1,5 @@
+> History note from when the site was built. It can be out of date: `README.md` and `js/config.js` are current.
+
 # Project status (2026-11-23, M5 complete: M5.1 to M5.6 done)
 
 Code: 9 files, about 1,740 lines. Syntax check passes on every JS file. Zero console errors in the Playwright load test (mobile and desktop, all 11 screens visited).

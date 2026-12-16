@@ -1,3 +1,5 @@
+> History note from when the site was built. It can be out of date: `README.md` and `js/config.js` are current.
+
 # Next steps
 
 M1-M5 DONE (M5.1 places, M5.2 intro/letter photos, M5.3 story, M5.4 letter/reasons/date check, M5.5 YouTube + music, M5.6 final audit + ZIP). Improvement phase: Task 1 (mobile story pictures) DONE; Task 2 (1-3 pictures per story chapter, incl. phone pager fix) DONE and approved; Task 3 (5 story chapters on phone) DONE; Task 4 (places map tiles, no API key needed) DONE and approved; Task 5 (hidden Bali Arcade pin) DONE; waiting for approval before the next task. A new ZIP has NOT been built since M5.6. Possible follow-ups (need approval): fix the hidden Bali Arcade pin at the first map view; place photos (place-N); final Our date + Shishu Park note; Bangla letter review; 8th reason; hosting and the online checks in HOSTING_CHECKLIST.md.

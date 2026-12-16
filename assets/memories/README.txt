@@ -1,8 +1,8 @@
-PUT YOUR PHOTOS HERE (JPG, about 1200px wide is plenty; keep each under 500 KB).
-Use exactly these names (or change the names in js/config.js):
-  hero-1.jpg .. hero-4.jpg     intro polaroids (phone shows 1, desktop 4)
-  letter.jpg                    photo inside the letter
-  story-1.jpg .. story-3.jpg    "Our story" book
-  booth-1.jpg .. booth-8.jpg    "Our moments" photo strips (4 per strip, 2 strips)
-  place-1.jpg ..                one per place on the map (same order as `places` in js/config.js)
+PUT YOUR PHOTOS HERE (JPG, about 1200 px on the long side; keep each under 500 KB).
+Any file name works: write the same name in js/config.js.
+  photos.hero              intro polaroids (the first 4 are shown)
+  photos.letter            photo inside the letter
+  story.chapters[].photos  "Our story" book, 1 to 3 per chapter
+  photos.booth             photo strips, 4 photos per strip
+  places[].photo           one per place on the map
 A missing file shows a soft "ADD PHOTO" placeholder, so the site never breaks.

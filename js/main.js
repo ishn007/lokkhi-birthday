@@ -3,11 +3,7 @@
   var CFG = window.SITE, S = window.SCENES, $ = U.$, $$ = U.$$, IC = window.ICONS;
   var stage = $("#stage"), dock = $("#dock"), cur = -1, TOTAL = S.length - 1;
 
-  U.initConfetti(); U.music.init();
-  // Section transition sound
-  var transitionAudio = new Audio(CFG.transitionSfx.src);
-  transitionAudio.preload = "auto";
-  transitionAudio.volume = CFG.transitionSfx.volume;
+  U.initConfetti(); Sound.init($("#musicBtn"));
   $("#brand").appendChild(ART.art("logo"));
   S.forEach(function (s) {
     var sec = document.createElement("section"); sec.className = "scene " + s.id; sec.dataset.id = s.id;
@@ -33,23 +29,10 @@
   }
   function go(n) {
     n = Math.max(-1, Math.min(TOTAL - 1, n));
-    if (n === cur) return;
-    // Play celebration sound only when moving from Song (8) to Candles (9)
-    if (a && b && a.id === "song" && b.id === "candles") {
-      var c = CFG.transitionSfx || {};
-
-      if (c.enabled) {
-        transitionAudio.volume = c.volume ?? 0.7;
-        transitionAudio.currentTime = 0;
-
-        transitionAudio.play().catch(function (err) {
-          console.warn("Transition audio failed:", err);
-        });
-      }
-    }
+    if (n === cur || (cur < 0 && U.locked())) return; /* nothing opens before the countdown ends */
     var a = S[cur + 1],
       b = S[n + 1];
-    cur = n;
+    cur = n; if (n >= 0) U.loadRest();
     a.root.classList.remove("active");
     if (a.leave) a.leave(a.root);
     b.root.classList.add("active");
@@ -65,11 +48,11 @@
   /* intro gate */
   $("#openGift").addEventListener("click", function () {
     var r = U.remaining(), btn = this;
-    if (!r.done && !U.previewMode()) {
+    if (U.locked()) {
       btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
       U.toast("Not yet… your gift opens in " + r.d + (r.d === 1 ? " day " : " days ") + r.h + " hours 💝", 3200); return;
     }
-    U.music.start(); U.burst(innerWidth / 2, innerHeight * .6, 60, 1); go(0);
+    U.burst(innerWidth / 2, innerHeight * .6, 60, 1); go(0);
   });
 
   /* keys */
@@ -85,6 +68,7 @@
   var rt; addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { S.forEach(function (s) { if (s.root._resize) s.root._resize(); }); }, 120); });
 
   /* start */
+  U.afterFirst($$("img", S[0].root));
   S[0].root.classList.add("active"); S[0].enter(S[0].root); updateDock();
-  var m = location.hash.match(/preview-?(\d+)/i); if (m) { U.music.start(); go(+m[1]); }
+  var m = location.hash.match(/preview-?(\d+)/i); if (m) go(+m[1]);
 })();

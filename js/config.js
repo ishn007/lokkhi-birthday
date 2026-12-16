@@ -1,6 +1,7 @@
 /* ==========================================================================
    EDIT THIS FILE to change anything on the site: text, dates, photos, places.
    Everything is plain JavaScript. Keep the quotes and commas.
+   To hide a scene, empty its content: for example  wishes: [],
    ========================================================================== */
 window.SITE = {
   /* ---------- Names ---------- */
@@ -56,6 +57,11 @@ window.SITE = {
   },
   boothStamp: "Fav Forever", // small date printed under every photo strip
 
+  /* ---------- Your own 3D pictures (optional) ----------
+     Put transparent PNG or WEBP files in  assets/3d/  and list their names here, for example ["cake.png", "jar.webp"].
+     Names: cake, jar, booth, map, turntable, gifts, balloons, logo. Leave it empty to keep the built-in drawings. */
+  art3d: [],
+
   /* ---------- Scene 1: The letter ---------- */
   letter: {
     greeting: "Dear LOKKHI,",
@@ -72,8 +78,7 @@ window.SITE = {
   },
 
   /* ---------- Scene 2: What I love about you (claw machine) ----------
-     Add or remove lines freely. The machine always has one prize per line.
-     The 8th line was cut off in the screenshot, so it is a placeholder: change it. */
+     Add or remove lines freely. The machine always has one prize per line. */
   reasons: [
     "Your smile, especially that teeth-showing smile of yours. Uff, absolutely priceless! 🔥",
     "The way you care about me, making sure I eat on time and reach home safely. 🫶🏻",
@@ -84,52 +89,15 @@ window.SITE = {
   ],
 
   /* ---------- Scene 3: Our story (book) ----------
-     Desktop shows each entry as a two-page spread (picture + text).
-     Phones show the same 5 chapters as "phonePages" (same wording as the desktop spreads), with the picture(s) beside/above the text.
-
-     PICTURES PER CHAPTER: give a chapter a "photos" list with 1, 2 or 3 image paths.
-     The layout is chosen automatically from the number of paths - no other code needed:
-       photos: ["assets/memories/a.jpg"]                                          -> 1 photo (single polaroid)
-       photos: ["assets/memories/a.jpg", "assets/memories/b.jpg"]                 -> 2 photos (angled pair)
-       photos: ["assets/memories/a.jpg", "assets/memories/b.jpg", "assets/memories/c.jpg"] -> 3 photos (collage)
-     Desktop spreads use art: "photo" with photos: [...]; phone pages just need photos: [...].
-     More than 3 paths are ignored (only the first 3 are shown). An optional caption: "..." is
-     written under the last photo. (Old style photo: N, an index into photos.story above, still works.) */
+     Each entry in "chapters" is one page on a phone and a two-page spread (pictures + text) on a computer.
+       title, text     the heading and the words
+       photos: [...]   1, 2 or 3 pictures; the layout is automatic, more than 3 are ignored
+       caption: "..."  a line under the last picture, or captions: ["...", "..."], one per picture
+       drop: true      a large first letter, or put it in the text yourself: "[drop]B[/drop]analata"
+       sticker         "gifts", "balloons" or "cake", shown on phones
+       end: "..."      a closing line
+       map: true       the small map drawing */
   story: {
-    // pages: [
-    //   {
-    //     art: "photo",
-    //     photos: ["assets/memories/story-1.2.jpg"],
-    //     title: "Chapter I",
-    //     drop: true,
-    //     text: "Everything began right here, our very first date at Rio Coffee. The moment I saw you and heard you speak, I found myself falling in love with you, quietly, in my heart. The flower you gave me was the very first flower I had ever received as a gift from someone, and yeah it'll always hold a special place in my heart for a lifetime. Although we didn’t take any pictures on our first date, I came home and took this one just to preserve that beautiful memory. ❤️",
-    //   },
-    //   {
-    //     art: "photo",
-    //     photos: ["assets/memories/story-2.2.jpeg"],
-    //     title: "Chapter I, continued",
-    //     text: "9th March 2026 - our second date, once again at Barcode, Gate 2. I finally gathered the courage to hold your warm hands and place mine in your soft hands for the very first time, even though you had to put in quite a bit of effort to help me overcome my shyness. And then, we had another coffee date together. ❤️ 💗",
-    //   },
-    //   {
-    //     art: "cake",
-    //     title: "Chapter I, continued",
-    //     text: "And that movie, *Bonolota Express*, will always hold a special place in my heart, not just because of the movie itself, but because I got to experience that day with you.\nMaybe we don't have a perfect story, and we don't always get everything right.",
-    //   },
-    //   {
-    //     art: "photo",
-    //     photos: ["assets/memories/story-2.1.jpeg"],
-    //     title: "Chapter I, continued",
-    //     text: "But if there's one story I'd choose to live again and again, it would always be ours.\nAnd I hope this is just the beginning of thousands of beautiful memories yet to come.\nTo more dates, more trips, more laughter, more kisses, and a lifetime of us. 🥹 💖 💋",
-    //   },
-    //   {
-    //     art: "photo",
-    //     photos: ["assets/memories/story-1.1.jpg"],
-    //     caption: "Looking at me",
-    //     title: "Chapter 2",
-    //     end: true,
-    //     text: "To be continued…",
-    //   },
-    // ],
     chapters: [
       {
         title: "Chapter I",
@@ -310,7 +278,8 @@ window.SITE = {
   mapTiles: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   mapAttribution: "© OpenStreetMap contributors",
 
-  /* ---------- Scene 7: Our date (will be changed later) ---------- */
+  /* ---------- Scene 7: Our date ----------
+     A future date counts down, a past date counts up. Change iso and label together. */
   ourDate: {
     iso: "2027-01-14",
     label: "January 14, 2027",
@@ -328,21 +297,19 @@ window.SITE = {
     youtubeId: "YQ-qToZUybM",
   },
 
-  /* Short celebration sound played when confetti bursts (synthesized, no file). enabled:false turns it off; volume 0-1. */
-  sfx: {
-    enabled: true,
-    volume: 0.15,
-    src: "assets/audio/chime-sparkles.mp3",
+  /* ---------- Sounds ----------
+     Put the files in  assets/audio/  and write their names here. To change a sound, change only its src line.
+     volume: 0 (silent) to 1 (full). enabled: false turns that one sound off.
+     On iPhone the intro tune and the music follow the phone's own volume buttons, not the number here. */
+  sounds: {
+    // Intro screen, after the first tap (loops)
+    intro: { enabled: true, volume: 0.5, src: "assets/audio/twisterium-happy-birthday.mp3" },
+    // Background music, after "Open my gift" (loops). If this file is missing, the music button hides itself.
+    // Full-quality original, twice the size: "assets/audio/atlasaudio-romantic-piano.mp3"
+    music: { enabled: true, volume: 0.45, src: "assets/audio/romantic-piano-128k.mp3" },
+    // Every confetti burst
+    confetti: { enabled: true, volume: 0.15, src: "assets/audio/chime-sparkles.mp3" },
+    // Cheer when all the candles are out
+    candles: { enabled: true, volume: 0.95, src: "assets/audio/crowd_celebration.mp3" },
   },
-
-  transitionSfx: {
-    enabled: true,
-    volume: 0.95,
-    src: "assets/audio/crowd_celebration.mp3",
-  },
-
-  /* ---------- Background music ----------
-     Put your file at assets/audio/music.mp3 (or change the name here).
-     If the file is missing, the music button simply hides itself. */
-  music: { src: "assets/audio/atlasaudio-romantic-piano.mp3", volume: 0.45 },
 };

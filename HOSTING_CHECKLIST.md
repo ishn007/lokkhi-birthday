@@ -1,37 +1,35 @@
-# Hosting checklist (free static hosting)
+# Launch checklist
 
-The site is plain files, so any static host works. Nothing has been deployed by Claude.
+The site is plain files, so any static host works.
 
 ## A. Before you publish
-1. In `js/config.js`: `unlockAt` must be `2027-01-10T00:00:00+06:00` and `lockUntilUnlock: true`. (Already set in this ZIP.)
-2. Replace the temporary items when you are ready (the site works without this, they just stay as they are now): Our date (`ourDate`) and the matching Shishu Park note, the Bangla letter, the 8th reason.
-3. Optional files not supplied yet: `place-N` photos (places show a soft placeholder), optional 3D images in `assets/3d/`.
-4. Make sure you have the right to use the music file and the YouTube video.
+1. In `js/config.js`: `unlockAt` is `2027-01-10T00:00:00+06:00` and `lockUntilUnlock` is `true`.
+2. Run `python3 tests/smoke.py` (README, section 14). It must end with "ALL OK".
+3. Make sure you have the right to use the music files.
 
-## B. Netlify Drop (simplest, free)
-1. Unzip `lokkhi-birthday.zip` to a folder (the folder that contains `index.html`).
-2. Go to https://app.netlify.com/drop and sign in (free).
-3. Drag that folder (not the zip) onto the page. You get an address like `https://random-name.netlify.app`.
-4. Site settings, "Change site name" to something private-looking.
-5. To update later: Deploys tab, drag the new folder again.
+## B. Publish
+**GitHub Pages:** push to GitHub, then Settings, Pages, Deploy from branch `main`, folder `/ (root)`. The address is `https://<user>.github.io/<repo>/`.
 
-## C. Alternative: GitHub Pages
-1. Create a GitHub repository, upload the files (index.html at the top level).
-2. Settings, Pages, Deploy from branch `main`, folder `/ (root)`. The address is `https://<user>.github.io/<repo>/`.
-3. A public repo exposes the files, including the letter text. Use a private repo only if your plan allows Pages on private repos.
+**Netlify Drop:** go to https://app.netlify.com/drop, sign in, and drag the project folder onto the page. Leave `docs/` and `tests/` out of the folder you upload. To update later: Deploys tab, drag the folder again.
 
-## D. Check after publishing (needs the internet, NOT verified by Claude)
-Open the hosted address on your phone and on a computer:
-1. Normal address: intro shows the live countdown, "Open my gift" says it is not yet time.
-2. Add `#preview` to the address (e.g. `https://yoursite.netlify.app/#preview`): the gift opens and every scene can be visited. `#preview-5` jumps to scene 5. Removing `#preview` locks it again.
-3. Fonts: headings, handwriting and Bangla look right (Abril Fatface, Nanum Pen Script, Reenie Beanie, Hind Siliguri, Inter). The signature "With love, YOUR BIG BABY" fits on one line on a phone.
-4. Map: the street map appears behind the pins, drag and zoom work, the 6 places are right. Bali Arcade's pin starts hidden under Kitchen Asia's (they are close); use the arrow or zoom in.
-5. Song: the YouTube player loads, Play works, the video allows embedding, "Open on YouTube" opens the right video. Check on both iPhone and Android if possible.
-6. Music: starts only after "Open my gift", the music button toggles it, volume is right, it pauses while the song plays.
-7. All photos appear in intro, letter, story (desktop), moments, and no "ADD PHOTO" box where a photo should be (except the place photos that are still missing).
-8. Reload and visit once on mobile data to see the loading time (about 9 MB in total, mostly the music file).
+## C. Check on a real Android phone AND a real iPhone
+Open the hosted address, on mobile data if you can. On iPhone, turn the silent switch off and the volume up.
 
-## E. Things to know
-- The unlock uses the visitor's device clock, and `#preview` is not secret: it protects the surprise only softly. Share the link only on or after the day if that matters.
-- Opening `index.html` by double-click is not a supported way to view it; use a host or `python3 -m http.server`.
-- Map tiles come from the free OpenStreetMap tile service (no API key; open the site via http/https, not file://) and need the internet.
+1. Normal address: the countdown runs, and "Open my gift" says it is not time yet.
+2. Tap anywhere on the intro: the birthday tune plays.
+3. Add `#preview` to the address, reload, and tap "Open my gift": the letter opens and the background music starts by itself.
+4. Music button: everything goes silent, and comes back on the second tap.
+5. Letter: opens, scrolls to the end, and the Bangla text looks right.
+6. Claw game: the stick and GRAB work, and one prize can be caught.
+7. Story, wishes and photos: every picture shows, with no "ADD PHOTO" box.
+8. Places: the street map appears, and the arrows visit every place.
+9. Song: the YouTube video plays and the background music stops. Leave the scene: the song stops and the music returns.
+10. Candles: hold the button. All flames go out, then one cheer.
+11. Finale: each shortcut opens the right scene, and "Watch again" goes back to the letter.
+12. Remove `#preview` and reload: the gift is locked again.
+
+## D. Good to know
+- `#preview` and the unlock are not secret. Anyone who has the address, or finds the public GitHub repository, can read the letter before the day. Share the link only when you are ready.
+- The page asks search engines not to list it (`noindex`).
+- The unlock uses the visitor's own clock.
+- Map tiles, fonts and the song need the internet.

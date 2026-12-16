@@ -1,7 +1,8 @@
 /* ==========================================================================
    ART LIBRARY: hand-built SVG stand-ins for the 3D images.
-   Every piece has an "image slot": drop a PNG/WEBP named like the piece into
-   assets/3d/  (for example assets/3d/cake.png) and it replaces the drawing.
+   Every piece has an "image slot": put a PNG/WEBP named like the piece into
+   assets/3d/  and add its file name to "art3d" in js/config.js (for example
+   "cake.png"), and it replaces the drawing.
    Slot names: cake, jar, booth, map, turntable, gifts, balloons, logo
    (The cake on the candle screen is always the drawing, because the flames
    are animated.)
@@ -222,7 +223,7 @@
   }
   function logo() {
     var p = uid();
-    return '<svg viewBox="0 0 96 70" ' + NS + ' role="img" aria-label="2L"><defs><linearGradient id="' + p + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c8f6"/><stop offset="1" stop-color="#a98ee0"/></linearGradient></defs>' +
+    return '<svg viewBox="0 0 96 70" ' + NS + ' role="img" aria-label="ILU"><defs><linearGradient id="' + p + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c8f6"/><stop offset="1" stop-color="#a98ee0"/></linearGradient></defs>' +
       '<text x="6" y="60" font-family="Abril Fatface, Georgia, serif" font-size="58" fill="url(#' + p + ')" stroke="#fff" stroke-width="3" paint-order="stroke">ILU</text>' +
       '<path d="M44 14 L88 4" stroke="#e5848b" stroke-width="3" stroke-linecap="round"/>' + heart(30, 0, 0.3, "#ff7a8d") + '</svg>';
   }
@@ -244,21 +245,22 @@
       '<circle cx="40" cy="30" r="9" fill="#a9a6b8" stroke="#8c8898"/></svg>';
   }
   var ART = { cake: cake, jar: jar, booth: booth, map: map, turntable: turntable, gifts: gifts, balloons: balloons, logo: logo };
-  var SLOT = { cake: 1, jar: 1, booth: 1, map: 1, turntable: 1, gifts: 1, balloons: 1, logo: 1 };
 
-  /* art("jar") -> element containing the drawing; swaps in assets/3d/jar.png if it exists. */
+  /* Your own picture for a piece, if js/config.js lists one: only listed files are requested. */
+  function ownPicture(name) { return (window.SITE.art3d || []).filter(function (f) { return f.replace(/\.\w+$/, "") === name; })[0]; }
+
+  /* art("jar") -> element containing the drawing; swaps in your own picture once it has loaded. */
   function art(name, opts) {
     var span = document.createElement("span");
     span.className = "art art-" + name;
     span.innerHTML = ART[name](opts);
-    if (SLOT[name] && !(opts && opts.noSlot)) {
-      ["png", "webp"].forEach(function (ext) {
-        var im = new Image();
-        im.onload = function () { if (!span.dataset.swapped) { span.dataset.swapped = "1"; span.innerHTML = ""; im.alt = name; span.appendChild(im); } };
-        im.src = "assets/3d/" + name + "." + ext;
-      });
+    var file = !(opts && opts.noSlot) && ownPicture(name);
+    if (file) {
+      var im = new Image();
+      im.onload = function () { span.innerHTML = ""; im.alt = name; span.appendChild(im); };
+      im.src = "assets/3d/" + file;
     }
     return span;
   }
-  window.ART = { art: art, svg: ART, capsule: capsule, claw: claw, heart: heart, HEART: HEART, starPath: starPath, rng: rng };
+  window.ART = { art: art, capsule: capsule, claw: claw, HEART: HEART, starPath: starPath };
 })();

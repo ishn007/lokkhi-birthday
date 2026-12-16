@@ -1,3 +1,5 @@
+> History note from when the site was built. It can be out of date: `README.md` and `js/config.js` are current.
+
 # Design spec (from the user's reference screenshots)
 
 Reference frames: mobile 393x852, desktop about 740x500 browser view. 10 scenes plus an intro. Bottom dock: mobile = back, label + dots, n/10, next; desktop = back, 10 icon buttons, n/10, next.

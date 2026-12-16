@@ -1,3 +1,5 @@
+> History note from when the site was built. It can be out of date: `README.md` and `js/config.js` are current.
+
 # M5 Asset Integration Plan (planning only, nothing implemented)
 
 Sources reviewed: README.md, PROJECT_STATUS.md, NEXT_STEPS.md, DESIGN_SPEC.md, js/config.js, css/style.css (photo frames).
