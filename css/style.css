@@ -93,6 +93,22 @@ body.started .dock { transform: translate(-50%, 0); visibility: visible; transit
 .bg-candles.done { background: radial-gradient(70% 60% at 30% 40%, #fff4ea 0%, transparent 75%), radial-gradient(50% 50% at 100% 0%, #ffe3b6 0%, transparent 70%), var(--cream); transition: background .8s; }
 .bg-finale { background: radial-gradient(50% 50% at 100% 0%, #ffe3b6 0%, transparent 70%), radial-gradient(60% 50% at 0% 100%, #f6d3d0 0%, transparent 70%), var(--cream); }
 
+/* ---------- Welcome (before the intro) ---------- */
+.welcome { position: absolute; inset: 0; z-index: 80; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; transition: opacity .6s ease;
+  background: radial-gradient(60% 45% at 50% 100%, #f8c3cf 0%, transparent 70%), radial-gradient(55% 45% at 0% 0%, #e4d6f8 0%, transparent 70%), radial-gradient(55% 45% at 100% 0%, #ffe5b5 0%, transparent 70%), var(--cream); }
+.welcome.bye { opacity: 0; }
+.welcome.bye .w-art, .welcome.bye .w-btn { animation-play-state: paused; }
+.w-art { width: clamp(130px, 38vw, 180px); margin-bottom: 18px; filter: drop-shadow(0 18px 18px rgba(150, 70, 110, .28)); animation: float 4s ease-in-out infinite; }
+.w-title { font-family: var(--f-display); font-size: clamp(44px, 13vw, 68px); line-height: 1.04; color: var(--rose); }
+.w-line { font-family: var(--f-script); font-size: clamp(30px, 8.4vw, 42px); line-height: 1.1; color: var(--ink); }
+.w-btn { margin-top: 30px; padding: 15px 32px; border-radius: 999px; background: linear-gradient(180deg, var(--rose-2), var(--rose)); color: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 14px 24px -10px rgba(212, 36, 79, .65); animation: tapme 1.8s ease-in-out infinite; }
+@media (max-height: 520px) {
+  .w-art { width: 84px; margin-bottom: 6px; }
+  .w-btn { margin-top: 14px; }
+}
+.welcome:focus-visible { outline: none; }
+.welcome:focus-visible .w-btn { outline: 3px solid var(--rose); outline-offset: 4px; }
+
 /* ---------- Intro ---------- */
 .intro .sc-in { padding-top: 34px; padding-bottom: calc(var(--dock) - 22px + env(safe-area-inset-bottom)); gap: 0; overflow-y: hidden;}
 .date-pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; background: #fff; box-shadow: var(--shadow-s); font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--rose); }
@@ -316,8 +332,9 @@ kbd { font: 600 10.5px var(--f-body); padding: 2px 7px; border-radius: 6px; back
 .pg-collage-m { display: flex; align-items: flex-start; justify-content: center; padding: 4px 4px 10px; }
 .pg-collage-m .pg-photo { width: 44%; flex: none; padding: 5px 5px 5px; }
 .pg-collage-m.n3 .pg-photo { width: 33%; padding: 4px; }
-.pg-collage-m .pg-photo img { aspect-ratio: auto; width: 100%; height: auto; max-height: 104px; object-fit: contain; background: #f6ece4; }
-.pg-collage-m.n3 .pg-photo img { max-height: 84px; }
+/* The frame always hugs the whole photo, on every phone width: no height limit, so no empty bars beside it. */
+.pg-collage-m .pg-photo img { aspect-ratio: auto; width: 100%; height: auto; }
+.pg-collage-m .pc0 .cap, .pg-collage-m.n3 .pc1 .cap { padding-right: 8px; } /* the next photo covers this edge */
 .pg-collage-m .tape { display: none; }
 .pg-collage-m .pc0 { transform: rotate(-4deg); z-index: 1; }
 .pg-collage-m .pc1 { transform: rotate(3deg) translateY(12px); margin-left: -3%; z-index: 2; }
@@ -497,6 +514,7 @@ kbd { font: 600 10.5px var(--f-body); padding: 2px 7px; border-radius: 6px; back
 
 /* ---------- Keyframes ---------- */
 @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes tapme { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes glowpulse { 0%, 100% { opacity: .85; } 50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(255, 70, 110, 1)); } }

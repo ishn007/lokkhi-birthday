@@ -17,6 +17,15 @@ window.SITE = {
   lockUntilUnlock: true,
   heroDateLabel: "JANUARY 10",
 
+  /* ---------- Welcome screen ----------
+     Shown first. Browsers allow sound only after a tap, so this tap starts the birthday tune.
+     To skip this screen, use  welcome: {},  */
+  welcome: {
+    title: "LOKKHI,",
+    line: "Got a little something just for you. 💌",
+    button: "Tap to begin",
+  },
+
   /* ---------- Intro screen ---------- */
   hero: {
     script: "for being so <em>amazing</em>",
@@ -80,7 +89,7 @@ window.SITE = {
   /* ---------- Scene 2: What I love about you (claw machine) ----------
      Add or remove lines freely. The machine always has one prize per line. */
   reasons: [
-    "Your smile, especially that teeth-showing smile of yours. Uff, absolutely priceless! 🔥",
+    "তোমার হাসি, বিশেষ করে দাঁত দেখানো সেই মিষ্টি হাসিটা। মাশাল্লাহ মাশাল্লাহ! ❤️ 🔥",
     "The way you care about me, making sure I eat on time and reach home safely. 🫶🏻",
     'And that sweet little wish, \n"Shabdhane jeo, Fee Amanillah." 🥰',
     "Your random, cute anger for absolutely no reason. 😂",
@@ -151,7 +160,7 @@ window.SITE = {
 
   /* ---------- Scene 4: Wishes ---------- */
   wishes: [
-    "I wish you endless happiness and countless reasons to smile. 🥰",
+    "I wish you endless happiness and countless reasons to smile.",
     "I wish you success in everything you're working so hard for.",
     "I wish all your dreams, big and small, come true.",
     "I wish you always find the strength to get through your toughest days.",
@@ -267,6 +276,13 @@ window.SITE = {
       note: "Foy's Lake Concord, Zakir Hossain Rd, Pahartali, Chattogram",
       photo: "assets/memories/foys-lake.jpg",
     },
+    {
+      name: "Chomok Chawkbazar",
+      lat: 22.3583,
+      lng: 91.8375,
+      note: "448/500, Arakan Street, Samsurnahar Villa, Olekha Masjid Circle, Chawkbazar, Chattogram",
+      photo: "assets/memories/chomok.jpeg",
+    },
   ],
 
   /* Map tiles. Default: OpenStreetMap standard tiles - free, NO API key needed (fine for a small personal site;
@@ -308,8 +324,8 @@ window.SITE = {
     // Full-quality original, twice the size: "assets/audio/atlasaudio-romantic-piano.mp3"
     music: { enabled: true, volume: 0.45, src: "assets/audio/romantic-piano-128k.mp3" },
     // Every confetti burst
-    confetti: { enabled: true, volume: 0.15, src: "assets/audio/chime-sparkles.mp3" },
+    confetti: { enabled: true, volume: 0.10, src: "assets/audio/chime-sparkles.mp3" },
     // Cheer when all the candles are out
-    candles: { enabled: true, volume: 0.95, src: "assets/audio/crowd_celebration.mp3" },
+    candles: { enabled: true, volume: 0.85, src: "assets/audio/crowd_celebration.mp3" },
   },
 };

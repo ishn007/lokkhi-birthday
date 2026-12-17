@@ -17,7 +17,7 @@
   }
   fill(CFG, {
     herName: "", fromName: "", age: "", heroDateLabel: "", boothStamp: "", mapTiles: "", mapAttribution: "",
-    hero: { script: "", line: "" }, photos: { hero: [], letter: "", story: [], booth: [] },
+    welcome: { title: "", line: "", button: "" }, hero: { script: "", line: "" }, photos: { hero: [], letter: "", story: [], booth: [] },
     letter: { greeting: "", paragraphs: [], signature: "" }, reasons: [], story: { chapters: [] }, wishes: [], places: [],
     ourDate: { iso: "", label: "", place: "" }, song: { title: "", artist: "", script: "", youtubeId: "" },
   });

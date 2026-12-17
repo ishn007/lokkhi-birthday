@@ -69,6 +69,22 @@
 
   /* start */
   U.afterFirst($$("img", S[0].root));
-  S[0].root.classList.add("active"); S[0].enter(S[0].root); updateDock();
-  var m = location.hash.match(/preview-?(\d+)/i); if (m) go(+m[1]);
+  function showIntro() { S[0].root.classList.add("active"); S[0].enter(S[0].root); }
+  /* The welcome screen is one big button. Its tap is what lets the browser play the birthday tune. */
+  function welcome() {
+    var W = CFG.welcome, el = document.createElement("button"); el.id = "welcome"; el.className = "welcome";
+    el.innerHTML = '<span class="w-art"></span><span class="w-title">' + U.esc(W.title) + '</span><span class="w-line">' + U.esc(W.line) + "</span>" +
+      (W.button ? '<span class="w-btn">' + U.esc(W.button) + "</span>" : "");
+    $(".w-art", el).appendChild(ART.art("gifts"));
+    el.addEventListener("click", function () {
+      if (el.classList.contains("bye")) return;
+      el.classList.add("bye"); showIntro();
+      setTimeout(function () { el.remove(); }, 700);
+    });
+    $("#app").appendChild(el);
+  }
+  updateDock();
+  var m = location.hash.match(/preview-?(\d+)/i);
+  if (m || !(CFG.welcome.title || CFG.welcome.line)) showIntro(); else welcome();
+  if (m) go(+m[1]);
 })();

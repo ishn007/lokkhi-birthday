@@ -4,7 +4,8 @@ A private, romantic birthday website for **LOKKHI** (turning 27), from **YOUR BI
 Plain HTML, CSS and JavaScript. No build step, no backend, no account needed.
 
 ## 1. What is inside
-An intro with a live countdown, then 10 scenes:
+A welcome screen ("Tap to begin"), an intro with a live countdown, then 10 scenes. The welcome tap is needed: browsers play sound only after a tap. Its text is `welcome` in `js/config.js`; `welcome: {}` skips it.
+
 1. **The letter**: pink envelope; open it to read the Bangla/English letter.
 2. **What I love about you**: a working claw machine. Move the stick (drag, or arrow keys), press GRAB (or Space). Each prize caught reveals one reason. On phones a Game/List toggle switches views.
 3. **Our story**: a book, one chapter per page (two-page spreads on desktop).

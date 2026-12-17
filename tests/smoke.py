@@ -25,6 +25,14 @@ def check(name, ok, detail=""):
         problems.append(name)
 
 
+def pass_welcome(page, label):
+    """Tap the welcome screen, if there is one, and wait until it has gone."""
+    if page.locator("#welcome").count():
+        page.click("#welcome")
+        page.wait_for_timeout(1000)
+        check(f"{label}: welcome screen opens the intro", page.locator("#welcome").count() == 0)
+
+
 def visit(browser, size, label, url):
     page = browser.new_context(**size).new_page()
     errors, missing = [], []
@@ -33,6 +41,8 @@ def visit(browser, size, label, url):
 
     page.goto(url, wait_until="domcontentloaded")
     page.wait_for_timeout(500)
+    if not errors:
+        pass_welcome(page, label)
     if not errors and page.evaluate("U.locked()"):
         page.click("#openGift")
         page.evaluate("App.go(3)")
@@ -44,6 +54,7 @@ def visit(browser, size, label, url):
     if errors:
         check(f"{label}: no script errors", False, errors)
         return
+    pass_welcome(page, f"{label} preview")
     page.click("#openGift")
     for i in range(page.evaluate("SCENES.length - 1")):
         page.evaluate(f"App.go({i})")

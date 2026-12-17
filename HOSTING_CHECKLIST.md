@@ -15,9 +15,9 @@ The site is plain files, so any static host works.
 ## C. Check on a real Android phone AND a real iPhone
 Open the hosted address, on mobile data if you can. On iPhone, turn the silent switch off and the volume up.
 
-1. Normal address: the countdown runs, and "Open my gift" says it is not time yet.
-2. Tap anywhere on the intro: the birthday tune plays.
-3. Add `#preview` to the address, reload, and tap "Open my gift": the letter opens and the background music starts by itself.
+1. Normal address: the welcome screen shows. Tap it: the intro opens and the birthday tune starts at the same moment.
+2. The countdown runs, and "Open my gift" says it is not time yet.
+3. Add `#preview` to the address, reload, tap the welcome screen, then tap "Open my gift": the letter opens and the background music starts by itself.
 4. Music button: everything goes silent, and comes back on the second tap.
 5. Letter: opens, scrolls to the end, and the Bangla text looks right.
 6. Claw game: the stick and GRAB work, and one prize can be caught.
